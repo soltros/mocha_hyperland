@@ -25,8 +25,8 @@ bash install.sh
 ```
 
 `gh repo clone` is the GitHub CLI command for downloading the repository.
-The installer asks before making system changes, updates Arch with `pacman
--Syu`, installs the branch’s package lists, applies the desktop and user
+The installer asks before making system changes, updates Arch with `pacman -Syu`,
+installs the branch’s package lists, applies the desktop and user
 configuration, then builds and installs the bundled first-party
 `hyprland-settings` PKGBUILD as your regular user. Review the scripts and
 package lists before accepting the prompt.
