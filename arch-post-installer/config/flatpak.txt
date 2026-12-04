@@ -1,0 +1,2 @@
+# Optional Flatpak apps from Flathub
+com.github.tchx84.Flatseal

@@ -1,0 +1,26 @@
+# Packages built directly from soltros/aur_pkgbuilds
+chatgpt-bin
+sharpemu-bin
+waterfox-bin
+termsmith
+vpn-manager
+brave-bin
+recomplauncher-bin
+codex-bin
+lichii-bin
+xenia
+fresh-editor-bin
+bitwarden-bin
+zettlr-bin
+discord-bin
+browseros-bin
+xemu
+# Additional soltros/aur_pkgbuilds packages (uncomment or keep enabled as desired)
+silo-bin
+hellonzb-bin
+vacuumtube-bin
+addwater
+hideout
+pantheon-studio
+quick-settings-tray
+xemu-perf

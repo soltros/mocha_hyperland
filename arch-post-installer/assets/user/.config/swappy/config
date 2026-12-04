@@ -1,0 +1,13 @@
+[Default]
+save_dir=$HOME/Pictures/Screenshots
+save_filename_format=Screenshot-%Y%m%d-%H%M%S.png
+show_panel=true
+line_size=4
+text_size=20
+text_font=Inter
+paint_mode=arrow
+early_exit=false
+fill_shape=false
+auto_save=false
+custom_color=#cba6f7
+transparent=false

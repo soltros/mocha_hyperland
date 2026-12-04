@@ -1,0 +1,12 @@
+# Third-party AUR packages (installed via yay/paru)
+kopia-bin
+kopia-ui-bin
+spotify
+dotool
+caffeine-ng
+adapta-gtk-theme
+xpadneo-dkms
+runelite
+bolt-launcher
+rpcs3-bin
+ghidra

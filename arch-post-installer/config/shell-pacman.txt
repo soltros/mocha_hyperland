@@ -1,0 +1,14 @@
+zsh
+kitty
+zsh-autosuggestions
+zsh-syntax-highlighting
+starship
+eza
+bat
+ripgrep
+fd
+duf
+git
+nano
+fontconfig
+ttf-hack
