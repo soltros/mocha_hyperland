@@ -8,11 +8,15 @@ RowLayout {
 
     required property var barWindow
 
+    readonly property bool showDate: DesktopSettings.option("clock_date", 1) !== 0
+    readonly property bool showSeconds: DesktopSettings.option("clock_seconds", 0) !== 0
+    readonly property bool use24Hour: DesktopSettings.option("clock_24h", 0) !== 0
+
     spacing: 0
 
     SystemClock {
         id: clock
-        precision: SystemClock.Seconds
+        precision: root.showSeconds ? SystemClock.Seconds : SystemClock.Minutes
     }
 
     BarSection {
@@ -26,6 +30,7 @@ RowLayout {
             spacing: 9
 
             Text {
+                visible: root.showDate
                 text: Qt.formatDateTime(clock.date, "ddd, MMM d")
                 color: Theme.text
                 font.family: Theme.fontFamily
@@ -34,13 +39,15 @@ RowLayout {
             }
 
             Rectangle {
+                visible: root.showDate
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 14
                 color: Theme.surface1
             }
 
             Text {
-                text: Qt.formatDateTime(clock.date, "h:mm AP")
+                text: Qt.formatDateTime(clock.date, (root.use24Hour ? "HH:mm" : "h:mm")
+                    + (root.showSeconds ? ":ss" : "") + (root.use24Hour ? "" : " AP"))
                 color: Theme.mauve
                 font.family: Theme.monoFontFamily
                 font.pixelSize: 12
@@ -54,7 +61,7 @@ RowLayout {
 
         anchor.window: root.barWindow
         anchor.rect.x: (root.barWindow.width - width) / 2
-        anchor.rect.y: root.barWindow.height + 8
+        anchor.rect.y: root.barWindow.bottomBar ? -height - 8 : root.barWindow.height + 8
         implicitWidth: 320
         implicitHeight: 370
         color: "transparent"

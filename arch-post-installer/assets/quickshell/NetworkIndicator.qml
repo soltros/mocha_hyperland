@@ -4,22 +4,38 @@ import Quickshell.Io
 BarSection {
     id: root
 
-    property bool connected: false
-    property string connectionState: "unknown"
+    property string connectionType: ""
+    property int networkState: -1
+    readonly property bool connected: networkState >= 50
+    readonly property string connectionLabel: {
+        if (networkState < 0)
+            return "Unavailable";
+        if (!connected)
+            return networkState === 40 ? "Connecting" : "Disconnected";
+        if (connectionType === "802-11-wireless")
+            return "Wi-Fi connected";
+        if (connectionType === "802-3-ethernet")
+            return "Ethernet connected";
+        return "Connected";
+    }
 
     interactive: true
-    tooltipText: "Network: " + connectionState + " · open Network settings"
+    tooltipText: "Network: " + connectionLabel + " · open Network settings"
 
     Process {
         id: statusProcess
 
-        command: ["nmcli", "-t", "-f", "STATE", "general"]
+        command: ["busctl", "--system", "get-property", "org.freedesktop.NetworkManager",
+            "/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager",
+            "PrimaryConnectionType", "State"]
         running: true
 
         stdout: StdioCollector {
             onStreamFinished: {
-                root.connectionState = text.trim() || "unknown";
-                root.connected = root.connectionState.startsWith("connected");
+                const type = text.match(/^s "([^"]*)"$/m);
+                const state = text.match(/^u (\d+)$/m);
+                root.connectionType = type ? type[1] : "";
+                root.networkState = state ? Number(state[1]) : -1;
             }
         }
     }
@@ -38,19 +54,17 @@ BarSection {
         onTriggered: if (!statusProcess.running) statusProcess.running = true
     }
 
-    Text {
-        text: "●"
-        color: root.connected ? Theme.green : Theme.overlay0
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-    }
-
-    Text {
-        text: "NET"
-        color: Theme.blue
-        font.family: Theme.fontFamily
-        font.pixelSize: 11
-        font.bold: true
+    BarIcon {
+        text: {
+            if (!root.connected)
+                return String.fromCodePoint(0xF0C9C);
+            if (root.connectionType === "802-11-wireless")
+                return String.fromCodePoint(0xF05A9);
+            if (root.connectionType === "802-3-ethernet")
+                return String.fromCodePoint(0xF0200);
+            return String.fromCodePoint(0xF0C9D);
+        }
+        color: root.connected ? Theme.blue : Theme.overlay0
     }
 
     onClicked: if (!settingsProcess.running) settingsProcess.running = true

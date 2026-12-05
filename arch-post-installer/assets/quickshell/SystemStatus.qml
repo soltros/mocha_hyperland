@@ -20,12 +20,9 @@ RowLayout {
         tooltipText: "CPU usage"
         onClicked: if (!btopProcess.running) btopProcess.running = true
 
-        Text {
-            text: "CPU"
+        BarIcon {
+            text: String.fromCodePoint(0xF061A)
             color: Theme.peach
-            font.family: Theme.fontFamily
-            font.pixelSize: 11
-            font.bold: true
         }
 
         Text {
@@ -60,12 +57,9 @@ RowLayout {
         tooltipText: "Memory: " + root.stats.memoryUsed.toFixed(1) + " / " + root.stats.memoryTotal.toFixed(1) + " GiB"
         onClicked: if (!btopProcess.running) btopProcess.running = true
 
-        Text {
-            text: "MEM"
+        BarIcon {
+            text: String.fromCodePoint(0xF035B)
             color: Theme.mauve
-            font.family: Theme.fontFamily
-            font.pixelSize: 11
-            font.bold: true
         }
 
         Text {

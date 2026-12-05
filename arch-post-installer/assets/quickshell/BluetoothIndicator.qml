@@ -34,19 +34,9 @@ BarSection {
         onTriggered: if (!statusProcess.running) statusProcess.running = true
     }
 
-    Text {
-        text: "●"
+    BarIcon {
+        text: root.powered ? String.fromCodePoint(0xF00AF) : String.fromCodePoint(0xF00B2)
         color: root.powered ? Theme.mauve : Theme.overlay0
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-    }
-
-    Text {
-        text: "BT"
-        color: Theme.mauve
-        font.family: Theme.fontFamily
-        font.pixelSize: 11
-        font.bold: true
     }
 
     onClicked: if (!settingsProcess.running) settingsProcess.running = true

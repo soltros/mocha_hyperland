@@ -12,9 +12,15 @@ Singleton {
     // The user's TV is monitor 2.
     property int tvMonitorId: 2
     property bool active: false
+    readonly property bool allowed: DesktopSettings.option("tv_enabled", 1) !== 0
+
+    onAllowedChanged: if (!allowed && active) setMode(false)
     readonly property var tvMonitor: Hyprland.monitors.values.find(monitor => monitor.id === tvMonitorId) ?? null
 
     function setMode(enabled) {
+        if (enabled && !allowed)
+            return;
+
         const monitors = Hyprland.monitors.values;
         const tv = tvMonitor;
         if (tv === null) {
@@ -47,7 +53,7 @@ Singleton {
         interval: 1500
         repeat: false
         running: true
-        onTriggered: root.setMode(false)
+        onTriggered: if (root.allowed && root.tvMonitor !== null && !root.active) root.setMode(false)
     }
 
     IpcHandler {
