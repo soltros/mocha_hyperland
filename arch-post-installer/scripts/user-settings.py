@@ -20,15 +20,6 @@ def install_hyprshell(root, home, write):
         ], check=True)
     shell_tweaks = {
         'CardPanel.qml': [('AlphaModifier.opacity:', None), ('radius: 0', 'radius: 12')],
-        'BarSection.qml': [
-            ('radius: 0', 'radius: height / 2'),
-            ('color: Theme.sectionBackground', 'color: root.framed ? Theme.sectionBackground : "transparent"'),
-            ('border.width: 1', 'border.width: root.framed ? 1 : 0'),
-        ],
-        'Tray.qml': [
-            ('radius: 0', 'radius: 5'),
-            ('point.y + trayButton.height)', 'point.y + trayButton.height * root.hostWindow.barScale)'),
-        ],
     }
     for filename, replacements in shell_tweaks.items():
         path = repo / 'quickshell' / filename
@@ -42,67 +33,20 @@ def install_hyprshell(root, home, write):
                 text = text.replace(old, new)
         write(path, text)
 
-    section_path = repo / 'quickshell/BarSection.qml'
-    section_text = section_path.read_text()
-    if 'property bool framed: true' not in section_text:
-        section_text = section_text.replace(
-            'property string tooltipText: ""',
-            'property string tooltipText: ""\n    property bool framed: true'
-        )
-    tooltip_start = '    ToolTip.visible: hoverHandler.hovered && root.tooltipText.length > 0'
-    if tooltip_start in section_text:
-        start = section_text.index(tooltip_start)
-        end = section_text.index('\n}', start)
-        custom_tooltip = '''    ToolTip {
-        id: tooltip
-
-        parent: root
-        x: (root.width - width) / 2
-        y: root.height + 6
-        visible: hoverHandler.hovered && root.tooltipText.length > 0
-        text: root.tooltipText
-        delay: 500
-
-        contentItem: Item {
-            implicitWidth: Math.min(label.implicitWidth, 420) + 16
-            implicitHeight: label.implicitHeight + 12
-
-            Text {
-                id: label
-
-                anchors.centerIn: parent
-                width: Math.min(implicitWidth, 420)
-                text: tooltip.text
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: 12
-                wrapMode: Text.Wrap
-            }
-        }
-
-        background: Rectangle {
-            color: Theme.base
-            radius: 6
-            border.width: 1
-            border.color: Theme.surface1
-        }
-    }'''
-        section_text = section_text[:start] + custom_tooltip + section_text[end:]
-    write(section_path, section_text)
-
     shell_path = repo / 'quickshell/shell.qml'
     shell_text = shell_path.read_text()
     if 'KeybindsPopup {}' not in shell_text:
         shell_text = shell_text.replace('    NotificationManager {}', '    KeybindsPopup {}\n\n    NotificationManager {}')
         write(shell_path, shell_text)
     for name in (
-        'BarPopup.qml', 'SessionWidget.qml', 'MicrophoneWidget.qml', 'IdleSession.qml',
+        'BarTooltip.qml', 'BarSection.qml', 'BarPopup.qml', 'SessionWidget.qml', 'MicrophoneWidget.qml', 'IdleSession.qml',
         'IdleWidget.qml', 'NotificationHistory.qml', 'NotificationsWidget.qml',
         'SystemUpdatesWidget.qml', 'TailscaleWidget.qml',
         'DesktopSettings.qml', 'NotificationPopup.qml', 'NotificationManager.qml',
         'KeybindsPopup.qml', 'TvMode.qml', 'TvModeButton.qml', 'Clock.qml',
         'SystemStatus.qml', 'Workspaces.qml', 'Audio.qml', 'Battery.qml', 'BarIcon.qml',
-        'NetworkIndicator.qml', 'BluetoothIndicator.qml', 'PanelZone.qml', 'UtilityWidget.qml', 'Bar.qml',
+        'NetworkIndicator.qml', 'BluetoothIndicator.qml', 'PanelZone.qml', 'UtilityWidget.qml',
+        'ActiveWindow.qml', 'Media.qml', 'Tray.qml', 'Bar.qml',
     ):
         write(repo / 'quickshell' / name, (root / 'assets/quickshell' / name).read_text())
 

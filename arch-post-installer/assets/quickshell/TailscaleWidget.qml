@@ -53,13 +53,6 @@ BarSection {
 
     BarIcon {
         text: String.fromCodePoint(0xF15FC)
-        color: root.connected ? Theme.green : Theme.overlay0
-    }
-
-    Text {
-        text: root.connected ? "On" : root.state === "Starting" ? "…" : "Off"
-        color: root.connected ? Theme.text : Theme.subtext0
-        font.family: Theme.monoFontFamily
-        font.pixelSize: 12
+        color: root.connected ? Theme.green : Theme.red
     }
 }

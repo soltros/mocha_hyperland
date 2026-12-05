@@ -3,14 +3,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-RowLayout {
+GridLayout {
     id: root
 
     required property var widgetIds
     required property var components
     required property real barWidth
+    required property bool vertical
+    property real spacing: 4
 
-    visible: implicitWidth > 0
+    columns: vertical ? 1 : Math.max(1, widgetIds.length)
+    rowSpacing: spacing
+    columnSpacing: spacing
 
     Repeater {
         model: root.widgetIds
@@ -41,7 +45,10 @@ RowLayout {
                 default: return true;
                 }
             }
-            Layout.maximumWidth: modelData === "window" ? root.barWidth * 0.23
+            clip: root.vertical
+            Layout.fillWidth: root.vertical
+            Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
+            Layout.maximumWidth: root.vertical ? root.barWidth : modelData === "window" ? root.barWidth * 0.23
                 : modelData === "media" ? root.barWidth * 0.19 : Number.POSITIVE_INFINITY
         }
     }

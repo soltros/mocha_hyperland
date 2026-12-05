@@ -2,11 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 
-RowLayout {
+GridLayout {
     id: root
 
     required property var stats
-    spacing: 4
+    property bool vertical: false
+    columns: vertical ? 1 : 2
+    rowSpacing: 4
+    columnSpacing: 4
 
     Process {
         id: btopProcess
@@ -16,8 +19,12 @@ RowLayout {
     }
 
     BarSection {
+        Layout.fillWidth: root.vertical
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         interactive: true
-        tooltipText: "CPU usage"
+        tooltipText: "CPU: " + Math.round(root.stats.cpuPercent) + "%"
+            + (root.stats.cpuTemp > 0 ? " · " + Math.round(root.stats.cpuTemp) + "°" : "")
+            + (root.stats.cpuFrequency > 0 ? " · " + root.stats.cpuFrequency.toFixed(1) + " GHz" : "")
         onClicked: if (!btopProcess.running) btopProcess.running = true
 
         BarIcon {
@@ -34,7 +41,7 @@ RowLayout {
         }
 
         Text {
-            visible: root.stats.cpuTemp > 0
+            visible: !root.vertical && root.stats.cpuTemp > 0
             text: Math.round(root.stats.cpuTemp) + "°"
             color: Theme.subtext0
             font.family: Theme.monoFontFamily
@@ -43,7 +50,7 @@ RowLayout {
         }
 
         Text {
-            visible: root.stats.cpuFrequency > 0
+            visible: !root.vertical && root.stats.cpuFrequency > 0
             text: root.stats.cpuFrequency.toFixed(1) + "G"
             color: Theme.subtext0
             font.family: Theme.monoFontFamily
@@ -53,6 +60,8 @@ RowLayout {
     }
 
     BarSection {
+        Layout.fillWidth: root.vertical
+        Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         interactive: true
         tooltipText: "Memory: " + root.stats.memoryUsed.toFixed(1) + " / " + root.stats.memoryTotal.toFixed(1) + " GiB"
         onClicked: if (!btopProcess.running) btopProcess.running = true

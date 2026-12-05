@@ -22,35 +22,49 @@ RowLayout {
     BarSection {
         id: clockSection
 
+        Layout.fillWidth: compactBar
+        implicitHeight: compactBar ? clockContent.implicitHeight + 8 : Theme.controlHeight
         interactive: true
         tooltipText: "Open calendar · " + Qt.formatDateTime(clock.date, "dddd, MMMM d, yyyy")
         onClicked: calendar.visible = !calendar.visible
 
-        RowLayout {
-            spacing: 9
+        GridLayout {
+            id: clockContent
+
+            columns: clockSection.compactBar ? 1 : 3
+            rowSpacing: 2
+            columnSpacing: 9
 
             Text {
                 visible: root.showDate
-                text: Qt.formatDateTime(clock.date, "ddd, MMM d")
+                Layout.row: clockSection.compactBar ? 1 : 0
+                Layout.column: 0
+                Layout.alignment: Qt.AlignHCenter
+                text: Qt.formatDateTime(clock.date, clockSection.compactBar ? "MMM d" : "ddd, MMM d")
                 color: Theme.text
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pixelSize: clockSection.compactBar ? 10 : 12
                 font.bold: true
             }
 
             Rectangle {
-                visible: root.showDate
+                visible: root.showDate && !clockSection.compactBar
+                Layout.row: 0
+                Layout.column: 1
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 14
                 color: Theme.surface1
             }
 
             Text {
+                Layout.row: 0
+                Layout.column: clockSection.compactBar ? 0 : 2
+                Layout.alignment: Qt.AlignHCenter
                 text: Qt.formatDateTime(clock.date, (root.use24Hour ? "HH:mm" : "h:mm")
                     + (root.showSeconds ? ":ss" : "") + (root.use24Hour ? "" : " AP"))
                 color: Theme.mauve
                 font.family: Theme.monoFontFamily
-                font.pixelSize: 12
+                font.pixelSize: clockSection.compactBar && root.showSeconds && !root.use24Hour ? 10 : 12
                 font.weight: Theme.monoBoldFontWeight
             }
         }
@@ -60,8 +74,9 @@ RowLayout {
         id: calendar
 
         anchor.window: root.barWindow
-        anchor.rect.x: (root.barWindow.width - width) / 2
-        anchor.rect.y: root.barWindow.bottomBar ? -height - 8 : root.barWindow.height + 8
+        readonly property point position: root.barWindow.popupPosition(root, width, height, 8)
+        anchor.rect.x: position.x
+        anchor.rect.y: position.y
         implicitWidth: 320
         implicitHeight: 370
         color: "transparent"

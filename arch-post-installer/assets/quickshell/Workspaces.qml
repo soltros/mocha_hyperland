@@ -2,20 +2,24 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Hyprland
 
-RowLayout {
+GridLayout {
     id: root
 
     required property var screen
-    readonly property var hyprMonitor: Hyprland.monitorFor(screen)
     readonly property var workspaceValues: Hyprland.workspaces.values
 
-    spacing: 4
+    property bool compact: false
+    readonly property int groupSize: compact ? 3 : 10
+
+    columns: compact ? 1 : 2
+    rowSpacing: compact ? 2 : 4
+    columnSpacing: 4
 
     function groupVisible(group) {
         const values = root.workspaceValues;
         for (let i = 0; i < values.length; i++) {
             const workspace = values[i];
-            if (workspace.id > 0 && Math.floor((workspace.id - 1) / 10) === group && workspace.monitor === root.hyprMonitor) {
+            if (workspace.id > 0 && Math.floor((workspace.id - 1) / root.groupSize) === group && workspace.monitor?.name === root.screen?.name) {
                 return true;
             }
         }
@@ -23,7 +27,7 @@ RowLayout {
     }
 
     Repeater {
-        model: 2
+        model: Math.ceil(20 / root.groupSize)
 
         delegate: BarSection {
             id: workspaceGroup
@@ -33,9 +37,11 @@ RowLayout {
 
             visible: root.groupVisible(group)
             horizontalPadding: 0
-            framed: false
+            framed: root.compact
+            Layout.fillWidth: root.compact
             spacing: 1
-            tooltipText: group === 0 ? "Workspaces 1–10" : "Workspaces 11–20"
+            Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignVCenter
+            tooltipText: "Workspaces " + (group * root.groupSize + 1) + "–" + ((group + 1) * root.groupSize)
 
             Repeater {
                 model: Hyprland.workspaces
@@ -44,11 +50,11 @@ RowLayout {
                     id: workspaceButton
 
                     required property var modelData
-                    readonly property bool onThisMonitor: modelData.monitor === root.hyprMonitor
-                    readonly property bool inThisGroup: modelData.id > 0 && Math.floor((modelData.id - 1) / 10) === workspaceGroup.group
+                    readonly property bool onThisMonitor: modelData.monitor?.name === root.screen?.name
+                    readonly property bool inThisGroup: modelData.id > 0 && Math.floor((modelData.id - 1) / root.groupSize) === workspaceGroup.group
 
                     visible: onThisMonitor && inThisGroup
-                    Layout.preferredWidth: visible ? 18 : 0
+                    Layout.preferredWidth: 18
                     Layout.preferredHeight: Theme.controlHeight - 6
                     radius: height / 2
                     color: workspaceMouse.containsMouse ? Theme.surface0 : "transparent"

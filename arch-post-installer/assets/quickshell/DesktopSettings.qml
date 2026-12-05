@@ -63,6 +63,11 @@ QtObject {
         return values.bars?.[screen?.name] ?? "Top";
     }
 
+    function panelThickness(screen) {
+        const edge = placement(screen);
+        return Math.round((edge === "Left" || edge === "Right" ? 88 : Theme.barHeight) * barScale(screen));
+    }
+
     function barScale(screen) {
         const value = values.bar_scales?.[screen?.name];
         return typeof value === "number" ? Math.max(60, Math.min(150, value)) / 100 : 1;

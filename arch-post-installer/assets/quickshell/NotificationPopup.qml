@@ -73,8 +73,8 @@ CardPanel {
     // its shadow runs off the screen.
     margins {
         top: (DesktopSettings.placement(root.screen) === "Top"
-            ? Math.round(Theme.barHeight * DesktopSettings.barScale(root.screen)) : 0) + 8 - shadowMargin
-        right: 0
+            ? DesktopSettings.panelThickness(root.screen) : 0) + 8 - shadowMargin
+        right: DesktopSettings.placement(root.screen) === "Right" ? DesktopSettings.panelThickness(root.screen) : 0
     }
 
     Timer {
