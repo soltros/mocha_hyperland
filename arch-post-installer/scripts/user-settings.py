@@ -98,6 +98,7 @@ def install_hyprshell(root, home, write):
     for name in (
         'BarPopup.qml', 'SessionWidget.qml', 'MicrophoneWidget.qml', 'IdleSession.qml',
         'IdleWidget.qml', 'NotificationHistory.qml', 'NotificationsWidget.qml',
+        'SystemUpdatesWidget.qml', 'TailscaleWidget.qml',
         'DesktopSettings.qml', 'NotificationPopup.qml', 'NotificationManager.qml',
         'KeybindsPopup.qml', 'TvMode.qml', 'TvModeButton.qml', 'Clock.qml',
         'SystemStatus.qml', 'Workspaces.qml', 'Audio.qml', 'Battery.qml', 'BarIcon.qml',

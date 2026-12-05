@@ -66,7 +66,8 @@ PanelWindow {
         network: networkWidget, bluetooth: bluetoothWidget, status: statusWidget, battery: batteryWidget,
         audio: audioWidget, uptime: uptimeWidget, disk: diskWidget, brightness: brightnessWidget,
         power_profile: powerProfileWidget, microphone: microphoneWidget, vpn: vpnWidget,
-        keyboard: keyboardWidget, notifications: notificationsWidget, idle_inhibitor: idleWidget
+        keyboard: keyboardWidget, notifications: notificationsWidget, idle_inhibitor: idleWidget,
+        system_updates: systemUpdatesWidget, tailscale: tailscaleWidget
     })
 
     Component { id: niriWorkspaces; NiriWorkspaces { screen: root.screen } }
@@ -90,6 +91,8 @@ PanelWindow {
     Component { id: keyboardWidget; SessionWidget { kind: "keyboard" } }
     Component { id: notificationsWidget; NotificationsWidget { barWindow: root } }
     Component { id: idleWidget; IdleWidget { barWindow: root } }
+    Component { id: systemUpdatesWidget; SystemUpdatesWidget {} }
+    Component { id: tailscaleWidget; TailscaleWidget {} }
 
     IdleInhibitor {
         window: root

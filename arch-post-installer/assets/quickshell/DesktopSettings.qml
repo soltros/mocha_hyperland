@@ -17,7 +17,7 @@ QtObject {
         ["workspaces", "window"],
         ["clock"],
         ["tv", "media", "tray", "network", "bluetooth", "status", "battery", "audio", "uptime", "disk", "brightness",
-         "power_profile", "microphone", "vpn", "keyboard", "notifications", "idle_inhibitor"]
+         "power_profile", "microphone", "vpn", "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale"]
     ]
     readonly property var panel: {
         const configured = values.panel;
@@ -44,8 +44,14 @@ QtObject {
 
     function widgetEnabled(key) {
         const optional = ["uptime", "disk", "brightness", "power_profile", "microphone", "vpn",
-            "keyboard", "notifications", "idle_inhibitor"].includes(key);
+            "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale"].includes(key);
         return option(key, optional ? 0 : 1) !== 0;
+    }
+
+    function terminalCommand(args) {
+        const preferred = typeof values.terminal === "string" ? values.terminal.trim() : "";
+        const terminal = preferred || Quickshell.env("TERMINAL")?.trim() || "kitty";
+        return ["sh", "-c", 'exec ' + terminal + ' -e "$@"', "mocha-terminal"].concat(args);
     }
 
     function option(key, fallback) {
