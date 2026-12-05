@@ -41,6 +41,18 @@ third-party AUR packages or use an AUR helper. The
 but stay disabled. Flatpak apps listed by the post-installer are installed
 through its normal package flow.
 
+## Apply later GitHub changes
+
+After `git pull`, deploy updated Quickshell and user configuration files with:
+
+```sh
+./apply-configs.sh
+```
+
+To pull updates and also refresh system packages and rebuild/install the
+bundled `hyprland-settings` package, run `./update.sh`. These commands do not
+enable third-party AUR package installation.
+
 After installation, log out and select Hyprland in SDDM, or start Hyprland
 from a TTY. Review the install report under
 `~/.local/state/arch-post-installer/` if a package is unavailable in your

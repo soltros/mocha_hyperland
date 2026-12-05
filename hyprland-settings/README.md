@@ -1,31 +1,96 @@
 # Hyprland Settings
 
-Hyprland Settings is a keyboard-driven system settings center built with Ratatui. It takes inspiration from the breadth and organization of Cinnamon Settings while using Hyprland Lua, XDG settings, and Linux service tools as its backends.
+Hyprland Settings is a keyboard-driven settings center for Hyprland, built with [Ratatui](https://ratatui.rs/) and inspired by Cinnamon Settings. It is designed to work with your own Hyprland Lua configuration, whichever theme or bar you use. It writes the settings it manages to a separate Lua module that your Hyprland config loads.
 
-The app includes controls for Dwindle, Master, Scrolling, and Monocle window layouts and decoration, Catppuccin flavors, GTK themes, fonts and icons, wallpaper selection, keyboard and touchpad preferences, PipeWire volume, brightness, preferred applications, startup commands, text scaling, high contrast, idle lock time, and the Quickshell TV mode toggle. Monocle fills the unreserved workspace with tiled windows stacked as a deck; use Hyprland's `layoutmsg cyclenext` and `layoutmsg cycleprev` dispatchers to change the visible window. Displays provides live output placement, supported resolution/refresh modes, and scale controls. Network provides Wi-Fi scanning and connection, networking and radio toggles, wired interface connection, saved profile activation/rename/autoconnect/removal, and OpenVPN or WireGuard profile import. Bluetooth provides adapter power, scanning, pairing, connecting, disconnecting, trusting, and forgetting devices. Both sections operate through NetworkManager and BlueZ commands inside the Settings TUI; they do not launch `nmtui` or `bluetoothctl` interactive interfaces.
+The app is especially designed for [Mocha Hyperland](https://github.com/soltros/mocha_hyperland). Mocha adds a Quickshell panel that reads the app's preferences live, and the **Updates** section makes it easy to pull current Mocha desktop configs from GitHub. The panel, widgets, TV mode, and Mocha updater require the matching Mocha configuration. General Hyprland and system controls are available independently of that integration.
 
 ## Run
 
 ```sh
 hyprland-settings
+hyprland-settings --section panel
 ```
 
-To start directly in a section, use `hyprland-settings --section network` or `hyprland-settings --section bluetooth`. The Quickshell bar uses these options for its network and Bluetooth indicators.
+Use **Tab** and **Shift+Tab** to switch sections and **↑ / ↓** to select a setting. **← / →** changes values and **Enter** edits a field or runs its action. Press **Ctrl+S** to save and apply desktop preferences, **?** for help, and **q** to quit. Actions such as connecting to Wi-Fi, adjusting volume, or confirming an administrator change take effect when you run them.
 
-Use arrow keys to navigate. Left and right change values; Enter edits text or performs the selected network/device action; `w` opens the wallpaper picker; `Ctrl+S` writes preferences and applies supported changes; `?` opens help. In Network, select **Refresh network list** to rescan and refresh state. Press `e` on a saved profile to rename it, `a` to toggle autoconnect, and Delete to remove it. Enter on **Import VPN profile** prompts for an OpenVPN `.ovpn` or WireGuard `wg-quick` `.conf` path; the app detects the format and imports it into NetworkManager. In Bluetooth, select **Scan for devices**, then Enter to pair or connect, `t` to trust, and Delete to forget a device. Pairing opens an in-app prompt where you can approve/reject confirmation codes or enter a PIN; Esc cancels pairing.
+## Desktop and input
 
-In **Displays**, left and right immediately move an output in the desktop arrangement, cycle its supported resolution/refresh modes, or adjust its scale. `Ctrl+S` saves monitor profiles and writes persistent `hl.monitor(...)` rules for future logins.
+| Section | Features |
+| --- | --- |
+| Appearance | Browse for a wallpaper or enter a path, check which wallpaper Hyprpaper is drawing on each output, and set splash quotes for Hyprland and Hyprpaper. Choose a Catppuccin flavor, GTK theme, icon theme, cursor theme, and interface font. Splash changes take effect by the next login. |
+| Windows | Choose Dwindle, Master, Scrolling, or Monocle. Set inner and outer gaps, border width and colors, window corner radius, animations, and blur. In Monocle, use Hyprland's cycle actions to switch between stacked windows. |
+| Workspaces | See how Hyprland's dynamic workspaces are organized and adjust the gaps shared with Windows. |
+| Displays | See connected monitors and preview placement, resolution, refresh rate, and fractional scale. Press **Enter** to keep a preview, **Esc** to revert, or wait 15 seconds for automatic rollback. **Ctrl+S** saves the accepted layout. With Mocha, this section also exposes per-monitor bar scale and the TV gaming mode action. |
+| Keyboard | Set the XKB layout, including a comma-separated list of layouts. |
+| Mouse & Touchpad | Set pointer sensitivity, natural scrolling, tap-to-click, tap-and-drag, disable-while-typing, and touchpad scroll speed. |
+| Shortcuts | Search active bindings by key, description, or action. Create, edit, or delete app-managed shortcuts and check for conflicts with active Hyprland bindings. Actions include launching a command, switching workspaces, moving a window to a workspace, toggling fullscreen or floating, and closing a window. |
+| Window Rules | Pick a running app and give new windows a floating or fullscreen rule, a target workspace, or a combination. |
+| Preferred Apps | Set commands for the terminal, file manager, and application launcher shortcuts. |
+| Startup Apps | Edit the commands Hyprland runs at session startup. |
+| Accessibility | Adjust GTK text scaling and high contrast. |
+| Privacy | Set the Hypridle lock timeout. Use zero to disable automatic locking. |
 
-Wallpaper images are discovered in `~/Pictures`, `~/Pictures/Wallpapers`, and `/usr/share/backgrounds`. Saving writes the wallpaper to `~/.config/hypr/hyprpaper.conf` and attempts to update the running Hyprpaper instance.
+## System and connectivity
 
-Preferences live in `~/.config/hyprland-settings/settings.json`. Generated Hyprland Lua is kept in `~/.config/hypr/hyprland-settings.lua`. The application adds a `require("hyprland-settings")` line to `~/.config/hypr/hyprland.lua` when that entrypoint exists. Existing files are backed up under `~/.local/state/hyprland-settings/backups` before the application changes them.
+| Section | Features |
+| --- | --- |
+| Sound | Adjust or mute the default PipeWire output. |
+| Power | Adjust screen brightness, select a power profile such as Balanced or Power Saver, toggle battery-aware profile behavior when supported, and set the idle lock timeout. |
+| Network | Scan for and connect to Wi-Fi, toggle networking or the Wi-Fi radio, connect wired devices, and manage saved profiles. Activate, rename, delete, or toggle autoconnect on a saved profile. Import OpenVPN or WireGuard profiles. |
+| Bluetooth | Scan for devices, toggle adapter power, pair with PIN or confirmation prompts, connect or disconnect, trust, and forget devices. |
+| Printers | View printer status reported by CUPS. |
+| System | Edit the hostname, time zone, and automatic time synchronization through systemd. Administrative actions show a confirmation and then use the system's Polkit authentication prompt. |
 
-Some settings require their usual system tools. The TUI reports when one is not installed. Network actions require NetworkManager (`nmcli`). OpenVPN import requires the NetworkManager OpenVPN plugin; WireGuard import uses NetworkManager's native WireGuard support. Bluetooth actions require BlueZ (`bluetoothctl`) and a running Bluetooth service. CUPS, PipeWire, and brightnessctl remain system services and packages; the application does not replace or reconfigure them wholesale.
+Each section uses its installed backend. Network needs NetworkManager and OpenVPN import also needs its OpenVPN plugin. Bluetooth uses BlueZ, Sound uses PipeWire's `wpctl`, Power uses `brightnessctl` and Power Profiles Daemon, and printer status uses CUPS. Hyprpaper and Hypridle back the wallpaper and lock controls.
 
-## Build
+## Mocha Hyperland integration
+
+- **Quickshell** controls 12- or 24-hour time, date and seconds visibility, Do Not Disturb, notification duration and target display, and TV mode. TV mode can switch the display setup and launch Steam Big Picture. It can also be disabled independently of its bar button.
+- **Quickshell Widgets** enables or disables workspaces, active window title, clock, TV mode, media, tray, network, Bluetooth, CPU and memory, battery, and volume. Optional uptime, root disk use, and screen brightness widgets start disabled. Scroll on the brightness widget to adjust it.
+- **Panel** moves widgets between the left, center, and right zones with **← / →**. Use **u** and **d** to reorder within a zone. Set each display's bar to Top, Bottom, Left, Right, or Hidden. Side panels stack the same three widget zones in a compact vertical dock. You can also adjust bar scale independently of display scale, set opacity and widget spacing, and round the top and bottom edges independently. **Ctrl+S** applies changes to the running Mocha bar.
+
+### Optional Quickshell widgets
+
+Enable a widget under **Quickshell Widgets**, arrange it under **Panel**, and press **Ctrl+S** to apply. Uptime, root disk usage, and screen brightness are also available.
+
+| Widget | What it does |
+| --- | --- |
+| Power profile | Shows the current Power Profiles Daemon mode. Click to open Power settings. |
+| Microphone | Shows the default PipeWire source and its mute state. Click to toggle mute. |
+| VPN | Shows active NetworkManager VPN and WireGuard profiles. Hover for their names or click to open Network settings. |
+| Keyboard layout | Shows the active layout on Hyprland's main keyboard. Click to cycle when multiple layouts are configured. |
+| Notification history | Shows an unread count and opens up to 50 recent notifications from the current Quickshell session, including those received during Do Not Disturb. Open the popup to mark them as read or choose **Clear** to empty the list. |
+| Idle inhibitor | Keeps the Wayland session awake for 15, 30, 60, or 120 minutes. The bar shows time remaining, and you can turn it off early. |
+| System updates | Opens your configured terminal with `sudo pacman -Syu` so you can review the package transaction. Shows a pending count when `checkupdates` from pacman-contrib is available. |
+| Tailscale | Shows the connection state. Left-click opens `tailscale status \| grep -v offline` and right-click opens `tailscale status` in your configured terminal. |
+
+### Keep Mocha current
+
+Open **Updates**, choose **Check for Mocha updates**, then select **Install Mocha configuration** and confirm with **y**. The updater fetches the checked commit from Mocha's GitHub `main` branch and validates the Hyprland Lua before installing. It requires an existing Mocha installation and a published commit containing the update assets.
+
+The first update backs up and replaces the managed Hyprland module and Quickshell components. Later updates merge nonconflicting local edits and stop on conflicts. A failed Hyprland reload restores the previous files. Personal settings, wallpaper, and system packages stay in place. Update backups are stored under `$XDG_STATE_HOME/hyprland-settings/mocha-updates/backups`, normally `~/.local/state/hyprland-settings/mocha-updates/backups`.
+
+## Profiles and configuration files
+
+Use **Profiles** to export preferences to a new JSON file or import one for review. Exports include desktop and panel preferences, monitor settings, shortcuts, window rules, and startup commands. Wallpaper files, network credentials, and system-level settings are managed separately. Import profiles from trusted sources, then press **Ctrl+S** to apply. If the connected display layout differs, the imported layout goes through the display preview before saving.
+
+The paths below use the default XDG locations.
+
+| Path | Purpose |
+| --- | --- |
+| `~/.config/hyprland-settings/settings.json` | App preferences, including layout and widget choices read by the Mocha bar. |
+| `~/.config/hypr/hyprland-settings.lua` | Generated compositor settings. The app adds `require("hyprland-settings")` to the standard `hyprland.lua` entrypoint. |
+| `~/.config/hypr/hyprpaper.conf` | The selected wallpaper and Hyprpaper splash preference. |
+| `~/.config/hypr/hypridle.conf` | Generated idle and lock settings. |
+| `~/.local/state/hyprland-settings/backups` | Backups of settings and configuration files the app edits. |
+
+Run the compositor controls from a Hyprland session with Lua configuration support. If you launch Hyprland with a custom entrypoint, load the generated module from that configuration. The wallpaper picker searches `~/Pictures`, `~/Pictures/Wallpapers`, and `/usr/share/backgrounds`.
+
+## Build from source
 
 ```sh
-cargo build --release
+cargo build --release --locked
+./target/release/hyprland-settings
 ```
 
 ## License
