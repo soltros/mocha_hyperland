@@ -23,7 +23,7 @@ BarSection {
     Process {
         id: settingsProcess
 
-        command: ["kitty", "-e", "hyprland-settings", "--section", "bluetooth"]
+        command: ["kitty", "-e", "sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec hyprland-settings \"$@\"", "hyprland-settings", "--section", "bluetooth"]
         running: false
     }
 

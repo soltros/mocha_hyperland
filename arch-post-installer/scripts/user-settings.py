@@ -25,7 +25,10 @@ def install_hyprshell(root, home, write):
             ('color: Theme.sectionBackground', 'color: root.framed ? Theme.sectionBackground : "transparent"'),
             ('border.width: 1', 'border.width: root.framed ? 1 : 0'),
         ],
-        'Tray.qml': [('radius: 0', 'radius: 5')],
+        'Tray.qml': [
+            ('radius: 0', 'radius: 5'),
+            ('point.y + trayButton.height)', 'point.y + trayButton.height * root.hostWindow.barScale)'),
+        ],
     }
     for filename, replacements in shell_tweaks.items():
         path = repo / 'quickshell' / filename
@@ -92,49 +95,8 @@ def install_hyprshell(root, home, write):
     if 'KeybindsPopup {}' not in shell_text:
         shell_text = shell_text.replace('    NotificationManager {}', '    KeybindsPopup {}\n\n    NotificationManager {}')
         write(shell_path, shell_text)
-    bar_path = repo / 'quickshell/Bar.qml'
-    bar_text = bar_path.read_text()
-    if 'TvModeButton {}' not in bar_text:
-        bar_text = bar_text.replace('        Media {\n', '        TvModeButton {}\n\n        Media {\n')
-    if 'NetworkIndicator {}' not in bar_text:
-        bar_text = bar_text.replace(
-            '        SystemStatus {\n',
-            '        NetworkIndicator {}\n\n'
-            '        BluetoothIndicator {}\n\n'
-            '        SystemStatus {\n'
-        )
-    clock_marker = '        Clock {}'
-    if clock_marker in bar_text:
-        bar_text = bar_text.replace(clock_marker, '')
-        closing = bar_text.rfind('\n}')
-        if closing < 0:
-            raise RuntimeError(f'Could not locate the end of {bar_path}')
-        bar_text = (
-            bar_text[:closing]
-            + '\n\n    Clock {\n'
-              '        barWindow: root\n'
-              '        anchors.horizontalCenter: parent.horizontalCenter\n'
-              '        anchors.verticalCenter: parent.verticalCenter\n'
-              '    }'
-            + bar_text[closing:]
-        )
-    elif 'anchors.horizontalCenter: parent.horizontalCenter' not in bar_text:
-        raise RuntimeError(f'Could not find the upstream clock slot in {bar_path}')
-    bar_text = bar_text.replace(
-        '        anchors.top: parent.top',
-        '        anchors.verticalCenter: parent.verticalCenter'
-    )
-    bar_text = bar_text.replace(
-        '    Clock {\n        anchors.horizontalCenter:',
-        '    Clock {\n        barWindow: root\n        anchors.horizontalCenter:'
-    )
-    bar_text = bar_text.replace(
-        '\n\n\n    }\n\n    Clock {',
-        '\n    }\n\n    Clock {'
-    )
-    write(bar_path, bar_text)
     for name in (
-        'KeybindsPopup.qml', 'TvMode.qml', 'TvModeButton.qml', 'Clock.qml',
+        'Bar.qml', 'KeybindsPopup.qml', 'TvMode.qml', 'TvModeButton.qml', 'Clock.qml',
         'SystemStatus.qml', 'Workspaces.qml', 'Audio.qml',
         'NetworkIndicator.qml', 'BluetoothIndicator.qml',
     ):
@@ -189,7 +151,7 @@ hl.config({
   },
   animations = { enabled = true },
   dwindle = { preserve_split = true },
-  misc = { disable_hyprland_logo = true, force_default_wallpaper = 0 },
+  misc = { disable_hyprland_logo = true, disable_splash_rendering = true, force_default_wallpaper = 0 },
   input = { kb_layout = "us", follow_mouse = 1, sensitivity = 0, touchpad = { natural_scroll = true } },
 })
 
