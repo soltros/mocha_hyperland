@@ -16,7 +16,8 @@ QtObject {
     readonly property var defaultPanel: [
         ["workspaces", "window"],
         ["clock"],
-        ["tv", "media", "tray", "network", "bluetooth", "status", "battery", "audio", "uptime", "disk", "brightness"]
+        ["tv", "media", "tray", "network", "bluetooth", "status", "battery", "audio", "uptime", "disk", "brightness",
+         "power_profile", "microphone", "vpn", "keyboard", "notifications", "idle_inhibitor"]
     ]
     readonly property var panel: {
         const configured = values.panel;
@@ -42,7 +43,8 @@ QtObject {
     }
 
     function widgetEnabled(key) {
-        const optional = key === "uptime" || key === "disk" || key === "brightness";
+        const optional = ["uptime", "disk", "brightness", "power_profile", "microphone", "vpn",
+            "keyboard", "notifications", "idle_inhibitor"].includes(key);
         return option(key, optional ? 0 : 1) !== 0;
     }
 

@@ -33,6 +33,7 @@ Scope {
     }
 
     function receive(notification) {
+        NotificationHistory.remember(notification);
         if (quiet) {
             notification.dismiss();
             return;

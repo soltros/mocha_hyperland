@@ -96,7 +96,9 @@ def install_hyprshell(root, home, write):
         shell_text = shell_text.replace('    NotificationManager {}', '    KeybindsPopup {}\n\n    NotificationManager {}')
         write(shell_path, shell_text)
     for name in (
-        'DesktopSettings.qml', 'NotificationManager.qml', 'NotificationPopup.qml',
+        'BarPopup.qml', 'SessionWidget.qml', 'MicrophoneWidget.qml', 'IdleSession.qml',
+        'IdleWidget.qml', 'NotificationHistory.qml', 'NotificationsWidget.qml',
+        'DesktopSettings.qml', 'NotificationPopup.qml', 'NotificationManager.qml',
         'KeybindsPopup.qml', 'TvMode.qml', 'TvModeButton.qml', 'Clock.qml',
         'SystemStatus.qml', 'Workspaces.qml', 'Audio.qml', 'Battery.qml', 'BarIcon.qml',
         'NetworkIndicator.qml', 'BluetoothIndicator.qml', 'PanelZone.qml', 'UtilityWidget.qml', 'Bar.qml',

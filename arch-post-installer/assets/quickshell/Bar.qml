@@ -64,7 +64,9 @@ PanelWindow {
         workspaces: Niri.available ? niriWorkspaces : hyprlandWorkspaces,
         window: windowWidget, clock: clockWidget, tv: tvWidget, media: mediaWidget, tray: trayWidget,
         network: networkWidget, bluetooth: bluetoothWidget, status: statusWidget, battery: batteryWidget,
-        audio: audioWidget, uptime: uptimeWidget, disk: diskWidget, brightness: brightnessWidget
+        audio: audioWidget, uptime: uptimeWidget, disk: diskWidget, brightness: brightnessWidget,
+        power_profile: powerProfileWidget, microphone: microphoneWidget, vpn: vpnWidget,
+        keyboard: keyboardWidget, notifications: notificationsWidget, idle_inhibitor: idleWidget
     })
 
     Component { id: niriWorkspaces; NiriWorkspaces { screen: root.screen } }
@@ -82,6 +84,17 @@ PanelWindow {
     Component { id: uptimeWidget; UtilityWidget { kind: "uptime" } }
     Component { id: diskWidget; UtilityWidget { kind: "disk" } }
     Component { id: brightnessWidget; UtilityWidget { kind: "brightness" } }
+    Component { id: powerProfileWidget; SessionWidget { kind: "power_profile" } }
+    Component { id: microphoneWidget; MicrophoneWidget {} }
+    Component { id: vpnWidget; SessionWidget { kind: "vpn" } }
+    Component { id: keyboardWidget; SessionWidget { kind: "keyboard" } }
+    Component { id: notificationsWidget; NotificationsWidget { barWindow: root } }
+    Component { id: idleWidget; IdleWidget { barWindow: root } }
+
+    IdleInhibitor {
+        window: root
+        enabled: root.visible && IdleSession.active
+    }
 
     Item {
         width: parent.width / root.barScale

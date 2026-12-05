@@ -33,7 +33,11 @@ RowLayout {
                 case "audio":
                 case "brightness":
                 case "uptime":
-                case "disk": return item.available;
+                case "disk":
+                case "power_profile":
+                case "microphone":
+                case "vpn":
+                case "keyboard": return item.available;
                 default: return true;
                 }
             }
