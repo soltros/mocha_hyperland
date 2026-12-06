@@ -250,14 +250,58 @@ PanelWindow {
             height: root.verticalBar ? Math.min(Math.max(0, parent.height * root.panelLength - 2 * root.dockPadding), barLayout.implicitHeight) : parent.height
             clip: true
             interactive: root.verticalBar ? contentHeight > height : contentWidth > width
-            contentWidth: root.verticalBar ? width : Math.max(width, barLayout.implicitWidth)
+            contentWidth: root.verticalBar ? width : Math.max(width, horizontalLayout.implicitWidth)
             contentHeight: root.verticalBar ? Math.max(height, barLayout.implicitHeight) : height
             flickableDirection: root.verticalBar ? Flickable.VerticalFlick : Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
 
+            Item {
+                id: horizontalLayout
+
+                visible: !root.verticalBar
+                width: viewport.width
+                height: viewport.height
+                implicitWidth: startZone.implicitWidth + centerZone.implicitWidth + endZone.implicitWidth
+                    + root.widgetSpacing * 2
+
+                PanelZone {
+                    id: startZone
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    widgetIds: root.panelData.widgets[0]
+                    components: root.components
+                    barWidth: horizontalLayout.width
+                    vertical: false
+                    spacing: root.widgetSpacing
+                }
+
+                PanelZone {
+                    id: centerZone
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    widgetIds: root.panelData.widgets[1]
+                    components: root.components
+                    barWidth: horizontalLayout.width
+                    vertical: false
+                    spacing: root.widgetSpacing
+                }
+
+                PanelZone {
+                    id: endZone
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    widgetIds: root.panelData.widgets[2]
+                    components: root.components
+                    barWidth: horizontalLayout.width
+                    vertical: false
+                    spacing: root.widgetSpacing
+                }
+            }
+
             GridLayout {
                 id: barLayout
 
+                visible: root.verticalBar
                 width: root.verticalBar ? viewport.width : Math.max(viewport.width, implicitWidth)
                 height: viewport.contentHeight
                 columns: root.verticalBar ? 1 : 5
@@ -265,7 +309,7 @@ PanelWindow {
                 columnSpacing: root.widgetSpacing
 
                 PanelZone {
-                    id: startZone
+                    id: verticalStartZone
                     widgetIds: root.panelData.widgets[0]
                     components: root.components
                     barWidth: barLayout.width
@@ -276,7 +320,7 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    visible: !root.verticalBar || (startZone.implicitHeight > 0 && centerZone.implicitHeight > 0)
+                    visible: root.verticalBar && verticalStartZone.implicitHeight > 0 && verticalCenterZone.implicitHeight > 0
                     Layout.fillWidth: !root.verticalBar
                     Layout.preferredHeight: root.verticalBar ? 1 : 0
                     Layout.preferredWidth: root.verticalBar ? 30 : 0
@@ -285,7 +329,7 @@ PanelWindow {
                 }
 
                 PanelZone {
-                    id: centerZone
+                    id: verticalCenterZone
                     widgetIds: root.panelData.widgets[1]
                     components: root.components
                     barWidth: barLayout.width
@@ -296,7 +340,8 @@ PanelWindow {
                 }
 
                 Rectangle {
-                    visible: !root.verticalBar || (endZone.implicitHeight > 0 && (centerZone.implicitHeight > 0 || startZone.implicitHeight > 0))
+                    visible: root.verticalBar && verticalEndZone.implicitHeight > 0
+                        && (verticalCenterZone.implicitHeight > 0 || verticalStartZone.implicitHeight > 0)
                     Layout.fillWidth: !root.verticalBar
                     Layout.preferredHeight: root.verticalBar ? 1 : 0
                     Layout.preferredWidth: root.verticalBar ? 30 : 0
@@ -305,7 +350,7 @@ PanelWindow {
                 }
 
                 PanelZone {
-                    id: endZone
+                    id: verticalEndZone
                     widgetIds: root.panelData.widgets[2]
                     components: root.components
                     barWidth: barLayout.width

@@ -74,7 +74,7 @@ BarSection {
     }
 
     BarIcon {
-        text: String.fromCodePoint(0xF0238)
+        text: String.fromCodePoint(0xF0147)
         color: Theme.blue
     }
 

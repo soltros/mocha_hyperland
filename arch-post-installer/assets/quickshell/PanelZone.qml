@@ -11,13 +11,15 @@ GridLayout {
     required property real barWidth
     required property bool vertical
     property real spacing: 4
+    readonly property var visibleWidgetIds: widgetIds.filter(widgetId =>
+        widgetId !== "tray" || DesktopSettings.option("tray_mode", 0) !== 2)
 
-    columns: vertical ? 1 : Math.max(1, widgetIds.length)
+    columns: vertical ? 1 : Math.max(1, visibleWidgetIds.length)
     rowSpacing: spacing
     columnSpacing: spacing
 
     Repeater {
-        model: root.widgetIds
+        model: root.visibleWidgetIds
 
         Loader {
             id: widget
@@ -47,6 +49,8 @@ GridLayout {
             }
             clip: root.vertical
             Layout.fillWidth: root.vertical
+            Layout.preferredWidth: visible ? implicitWidth : 0
+            Layout.preferredHeight: visible ? implicitHeight : 0
             Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             Layout.maximumWidth: root.vertical ? root.barWidth : modelData === "window" ? root.barWidth * 0.23
                 : modelData === "media" ? root.barWidth * 0.19 : Number.POSITIVE_INFINITY

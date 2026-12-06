@@ -107,7 +107,7 @@ BarSection {
 
     BarIcon {
         id: transferIcon
-        text: String.fromCodePoint(0xF1D8)
+        text: String.fromCodePoint(0xF022A)
         color: Theme.blue
         MouseArea {
             anchors.fill: parent
