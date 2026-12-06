@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -115,7 +114,7 @@ BarSection {
         color: Theme.blue
     }
     Text {
-        visible: !QsWindow.window?.verticalBar
+        visible: !root.barWindow.verticalBar
         text: root.temperature + "°"
         color: Theme.text
         font.family: Theme.monoFontFamily

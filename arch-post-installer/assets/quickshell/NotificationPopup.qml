@@ -34,9 +34,16 @@ CardPanel {
     function iconSource(icon) {
         if (!icon)
             return "";
-        if (icon.startsWith("/") || icon.includes("://"))
+        if (icon.startsWith("/") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(icon))
             return icon;
         return Quickshell.iconPath(icon, true);
+    }
+
+    function invokeAction(action) {
+        if (notification === null)
+            return;
+        action.invoke();
+        dismissRequested();
     }
 
     onNotificationChanged: {
@@ -169,24 +176,20 @@ CardPanel {
                 spacing: 6
 
                 Repeater {
-                    model: root.content !== null ? root.content.actions : []
+                    model: root.content !== null
+                        ? Array.from(root.content.actions, action => ({ popup: root, action: action })) : []
 
                     delegate: Button {
                         required property var modelData
 
-                        text: modelData.text
+                        text: modelData.action.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
                         palette.button: Theme.surface0
                         palette.buttonText: Theme.text
                         // Actions can't be invoked once the notification
                         // has closed and is fading out.
-                        onClicked: {
-                            if (root.notification === null)
-                                return;
-                            modelData.invoke();
-                            root.dismissRequested();
-                        }
+                        onClicked: modelData.popup.invokeAction(modelData.action)
                     }
                 }
             }

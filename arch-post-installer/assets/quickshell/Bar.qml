@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -94,10 +96,13 @@ PanelWindow {
         bottom: root.verticalBar || root.bottomBar
         left: !root.verticalBar || !root.rightBar
         right: !root.verticalBar || root.rightBar
-        topMargin: !root.verticalBar && !root.bottomBar ? root.stackOffset : 0
-        bottomMargin: !root.verticalBar && root.bottomBar ? root.stackOffset : 0
-        leftMargin: root.verticalBar && !root.rightBar ? root.stackOffset : 0
-        rightMargin: root.verticalBar && root.rightBar ? root.stackOffset : 0
+    }
+
+    margins {
+        top: !root.verticalBar && !root.bottomBar ? root.stackOffset : 0
+        bottom: !root.verticalBar && root.bottomBar ? root.stackOffset : 0
+        left: root.verticalBar && !root.rightBar ? root.stackOffset : 0
+        right: root.verticalBar && root.rightBar ? root.stackOffset : 0
     }
 
     Item {

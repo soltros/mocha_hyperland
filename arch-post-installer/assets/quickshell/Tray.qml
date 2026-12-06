@@ -1,5 +1,8 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 
@@ -10,6 +13,14 @@ BarSection {
     readonly property var items: SystemTray.items.values
     property int mode: DesktopSettings.option("tray_mode", 0)
     property bool drawerOpen: false
+
+    function iconSource(icon) {
+        if (!icon)
+            return "";
+        if (icon.startsWith("/") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(icon))
+            return icon;
+        return Quickshell.iconPath(icon, true);
+    }
 
     visible: items.length > 0 && mode !== 2
     interactive: mode === 1
@@ -45,7 +56,7 @@ BarSection {
                     anchors.centerIn: parent
                     width: 18
                     height: 18
-                    source: trayButton.modelData.icon
+                    source: root.iconSource(trayButton.modelData.icon)
                 }
 
                 MouseArea {
@@ -122,7 +133,7 @@ BarSection {
                         anchors.centerIn: parent
                         width: 22
                         height: 22
-                        source: modelData.icon
+                        source: root.iconSource(modelData.icon)
                     }
                     MouseArea {
                         id: trayItemMouse
