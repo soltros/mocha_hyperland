@@ -13,6 +13,7 @@ BarSection {
     readonly property var items: SystemTray.items.values
     property int mode: DesktopSettings.option("tray_mode", 0)
     property bool drawerOpen: false
+    property bool collapsed: false
 
     function iconSource(icon) {
         if (!icon)
@@ -23,18 +24,27 @@ BarSection {
     }
 
     visible: items.length > 0 && mode !== 2
-    interactive: mode === 1
-    onClicked: if (mode === 1) drawerOpen = !drawerOpen
+    interactive: true
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    onClicked: mouse => {
+        if (mouse.button === Qt.RightButton)
+            collapsed = !collapsed;
+        else if (mode === 1 && !collapsed)
+            drawerOpen = !drawerOpen;
+    }
     horizontalPadding: 6
     spacing: 1
-    tooltipText: mode === 1 ? "System tray · click to open" : "System tray"
+    tooltipText: collapsed ? "System tray · right-click to expand"
+        : mode === 1 ? "System tray · click to open · right-click to collapse" : "System tray · right-click to collapse"
 
     implicitHeight: compactBar ? trayGrid.implicitHeight + 4 : Theme.controlHeight
 
     GridLayout {
         id: trayGrid
 
-        visible: root.mode === 0
+        visible: root.mode === 0 && !root.collapsed
+        Layout.preferredWidth: visible ? implicitWidth : 0
+        Layout.preferredHeight: visible ? implicitHeight : 0
         columns: root.compactBar ? 2 : Math.max(1, root.items.length)
         rowSpacing: 1
         columnSpacing: 1
@@ -69,9 +79,11 @@ BarSection {
 
                     onClicked: mouse => {
                         const item = trayButton.modelData;
-                        if (mouse.button === Qt.MiddleButton) {
+                        if (mouse.button === Qt.RightButton) {
+                            root.collapsed = !root.collapsed;
+                        } else if (mouse.button === Qt.MiddleButton) {
                             item.secondaryActivate();
-                        } else if (mouse.button === Qt.RightButton || item.onlyMenu) {
+                        } else if (item.onlyMenu) {
                             const point = root.hostWindow.itemPosition(trayButton);
                             const x = root.hostWindow.verticalBar ? (root.hostWindow.rightBar ? -6 : root.hostWindow.width + 6) : point.x;
                             const y = root.hostWindow.verticalBar ? point.y : point.y + trayButton.height * root.hostWindow.barScale;
@@ -88,7 +100,7 @@ BarSection {
     }
 
     BarIcon {
-        visible: root.mode === 1
+        visible: root.mode === 1 && !root.collapsed
         text: String.fromCodePoint(0xF0131)
         color: Theme.text
         Rectangle {
@@ -104,6 +116,19 @@ BarSection {
                 color: Theme.base
                 font.pixelSize: 9
             }
+        }
+    }
+
+    BarIcon {
+        id: collapsedIndicator
+        visible: root.collapsed
+        text: String.fromCodePoint(0xF0142)
+        color: Theme.blue
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.collapsed = false
         }
     }
 

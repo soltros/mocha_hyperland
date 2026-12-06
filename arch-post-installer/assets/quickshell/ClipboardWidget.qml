@@ -65,7 +65,13 @@ BarSection {
         popup.visible = false;
     }
 
+    function isPlainLink(value) {
+        return /^https?:\/\/[^\s<>"']+$/i.test((value || "").trim());
+    }
+
     function makeQr(id, preview) {
+        if (!isPlainLink(preview))
+            return;
         selectedText = preview;
         actionMessage = "Generating QR…";
         qrPath = "/tmp/mocha-clipboard-qr.png";
@@ -131,6 +137,7 @@ BarSection {
                         }
                         MochaButton {
                             text: "QR"
+                            visible: root.isPlainLink(modelData.preview)
                             quiet: true
                             onClicked: root.makeQr(modelData.id, modelData.preview)
                         }

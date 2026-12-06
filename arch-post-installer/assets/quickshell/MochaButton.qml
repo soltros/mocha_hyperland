@@ -5,6 +5,7 @@ Button {
     id: root
 
     property bool quiet: false
+    property bool iconOnly: false
     implicitHeight: 34
     padding: 10
     palette.button: Theme.surface0
@@ -21,8 +22,8 @@ Button {
     contentItem: Text {
         text: root.text
         color: root.down ? Theme.base : Theme.text
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.family: root.iconOnly ? "Symbols Nerd Font Mono" : Theme.fontFamily
+        font.pixelSize: root.iconOnly ? 16 : 12
         font.weight: root.down ? Font.DemiBold : Font.Medium
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

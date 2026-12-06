@@ -370,21 +370,28 @@ BarSection {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
+                    Item { Layout.fillWidth: true }
                     Repeater {
                         model: [
-                            { key: "lock", label: "Lock" },
-                            { key: "suspend", label: "Sleep" },
-                            { key: "logout", label: "Log out" },
-                            { key: "shutdown", label: "Power off" }
+                            { key: "lock", label: "Lock", icon: 0xF033E },
+                            { key: "suspend", label: "Sleep", icon: 0xF04B2 },
+                            { key: "logout", label: "Log out", icon: 0xF0343 },
+                            { key: "shutdown", label: "Power off", icon: 0xF0902 }
                         ]
                         delegate: MochaButton {
                             required property var modelData
-                            Layout.fillWidth: true
-                            text: modelData.label
+                            iconOnly: true
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 34
+                            text: String.fromCodePoint(modelData.icon)
+                            Accessible.name: modelData.label
+                            ToolTip.visible: hovered
+                            ToolTip.text: modelData.label
                             onClicked: modelData.key === "shutdown" ? shutdownDialog.open()
                                 : root.session(modelData.key)
                         }
                     }
+                    Item { Layout.fillWidth: true }
                 }
                 Text {
                     visible: root.launchError.length > 0
