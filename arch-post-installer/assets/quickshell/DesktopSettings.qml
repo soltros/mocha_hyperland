@@ -12,6 +12,8 @@ QtObject {
             return {};
         }
     }
+    readonly property bool globalWorkspaces: values.workspace_global !== false
+    readonly property bool globalWindowTitle: values.window_global !== false
     property int appMenuToggleSerial: 0
 
     function requestAppMenuToggle() {

@@ -1,6 +1,6 @@
 # Hyprland Settings
 
-Hyprland Settings is a keyboard-driven settings center for Hyprland, built with [Ratatui](https://ratatui.rs/) and inspired by Cinnamon Settings. It is designed to work with your own Hyprland Lua configuration, whichever theme or bar you use. It writes the settings it manages to a separate Lua module that your Hyprland config loads.
+Hyprland Settings is a keyboard- and mouse-driven settings center for Hyprland, built with [Ratatui](https://ratatui.rs/) and inspired by Cinnamon Settings. It is designed to work with your own Hyprland Lua configuration, whichever theme or bar you use. It writes the settings it manages to a separate Lua module that your Hyprland config loads.
 
 The app is especially designed for [Mocha Hyperland](https://github.com/soltros/mocha_hyperland). Mocha adds a Quickshell panel that reads the app's preferences live, and the **Updates** section makes it easy to pull current Mocha desktop configs from GitHub. The panel, widgets, TV mode, and Mocha updater require the matching Mocha configuration. General Hyprland and system controls are available independently of that integration.
 
@@ -11,7 +11,7 @@ hyprland-settings
 hyprland-settings --section panel
 ```
 
-Use **Tab** and **Shift+Tab** to switch sections and **↑ / ↓** to select a setting. **← / →** changes values and **Enter** edits a field or runs its action. Press **Ctrl+S** to save and apply desktop preferences, **?** for help, and **q** to quit. Actions such as connecting to Wi-Fi, adjusting volume, or confirming an administrator change take effect when you run them.
+Click a category to switch sections and click a setting to activate it. You can also use **Tab** and **Shift+Tab** to switch sections, **↑ / ↓** to select a setting, **← / →** to change values, and **Enter** to edit a field or run its action. Press **Ctrl+S** to save and apply desktop preferences, **?** for help, and **q** to quit. Actions such as connecting to Wi-Fi, adjusting volume, or confirming an administrator change take effect when you run them.
 
 ## Desktop and input
 
@@ -46,29 +46,36 @@ Each section uses its installed backend. Network needs NetworkManager and OpenVP
 ## Mocha Hyperland integration
 
 - **Quickshell** controls 12- or 24-hour time, date and seconds visibility, Do Not Disturb, notification duration and target display, and TV mode. TV mode can switch the display setup and launch Steam Big Picture. It can also be disabled independently of its bar button.
-- **Quickshell Widgets** enables or disables workspaces, active window title, clock, TV mode, media, tray, network, Bluetooth, CPU and memory, battery, and volume. Optional uptime, root disk use, and screen brightness widgets start disabled. Scroll on the brightness widget to adjust it.
-- **Panel** moves widgets between the left, center, and right zones with **← / →**. Use **u** and **d** to reorder within a zone. Set each display's bar to Top, Bottom, Left, Right, or Hidden. Side panels stack the same three widget zones in a compact vertical dock. You can also adjust bar scale independently of display scale, set opacity and widget spacing, and round the top and bottom edges independently. **Ctrl+S** applies changes to the running Mocha bar.
+- **Quickshell Widgets** enables or disables workspaces, active window title, clock, TV mode, media, tray, network, Bluetooth, CPU and memory, battery, volume, and optional app menu/session, clipboard/QR, weather, VPN, Tailscale, and more. Set the weather city in **Quickshell → Weather location**.
+- The system tray can show icons inline, group them into a click-to-open drawer, or be hidden. The existing **System tray** widget toggle can also disable it completely.
+- **Panels** supports multiple independent panels. Create empty panels, clone an existing layout, enable or disable each panel, choose its display and edge, set length and thickness, and select always visible, auto-hide, or intellihide behavior. Add and remove widgets per panel, arrange them across left, center, and right zones with **← / →**, and reorder across zone boundaries with **u / d**. Put Workspaces in the center zone to keep the dynamically sized workspace dots centered on the bar. **Ctrl+S** saves panel profiles and applies them to the running Mocha bar.
+- **Global workspace and title scope** lets a single enabled panel show workspaces from every output and the globally focused window title, even while focus is on another monitor. These options can be switched back to output-local behavior.
 
 ### Optional Quickshell widgets
 
-Enable a widget under **Quickshell Widgets**, arrange it under **Panel**, and press **Ctrl+S** to apply. Uptime, root disk usage, and screen brightness are also available.
+Enable a widget under **Quickshell Widgets**, add it to one or more panels under **Panels**, and press **Ctrl+S** to apply. Uptime, root disk usage, and screen brightness are also available.
 
 | Widget | What it does |
 | --- | --- |
 | Power profile | Shows the current Power Profiles Daemon mode. Click to open Power settings. |
 | Microphone | Shows the default PipeWire source and its mute state. Click to toggle mute. |
-| VPN | Shows active NetworkManager VPN and WireGuard profiles. Hover for their names or click to open Network settings. |
+| VPN | Lists imported NetworkManager VPN and WireGuard profiles and connects or disconnects them from the popup. |
 | Keyboard layout | Shows the active layout on Hyprland's main keyboard. Click to cycle when multiple layouts are configured. |
 | Notification history | Shows an unread count and opens up to 50 recent notifications from the current Quickshell session, including those received during Do Not Disturb. Open the popup to mark them as read or choose **Clear** to empty the list. |
 | Idle inhibitor | Keeps the Wayland session awake for 15, 30, 60, or 120 minutes. The bar shows time remaining, and you can turn it off early. |
-| System updates | Opens your configured terminal with `sudo pacman -Syu` so you can review the package transaction. Shows a pending count when `checkupdates` from pacman-contrib is available. |
+| System updates | Opens your configured terminal to update Arch packages with Pacman and then update installed Flatpaks. Shows a pending Arch package count when `checkupdates` from pacman-contrib is available. |
 | Tailscale | Shows the connection state. Left-click opens `tailscale status \| grep -v offline` and right-click opens `tailscale status` in your configured terminal. |
+| Applications and session menu | Searches installed desktop applications independently of fuzzel and provides lock, suspend, logout, and confirmed shutdown actions. Open it from the bar or with `Ctrl+Super+Space` in Mocha. |
+| Clipboard and QR tools | Records text clipboard history with cliphist, copies selected entries, and can display QR codes for entries. |
+| Weather | Shows a compact Open-Meteo forecast card with current conditions and a two-day glimpse. Configure its city in **Quickshell → Weather location**. |
+
+The VPN widget lists saved NetworkManager VPN and WireGuard profiles and connects or disconnects them directly. The Tailscale widget adds file send and receive actions while keeping its status clicks. System updates runs Pacman first and then updates installed Flatpaks. Clipboard tools use cliphist, wl-clipboard, and qrencode; the installer includes these packages.
 
 ### Keep Mocha current
 
 Open **Updates**, choose **Check for Mocha updates**, then select **Install Mocha configuration** and confirm with **y**. The updater fetches the checked commit from Mocha's GitHub `main` branch and validates the Hyprland Lua before installing. It requires an existing Mocha installation and a published commit containing the update assets.
 
-The first update backs up and replaces the managed Hyprland module and Quickshell components. Later updates merge nonconflicting local edits and stop on conflicts. A failed Hyprland reload restores the previous files. Personal settings, wallpaper, and system packages stay in place. Update backups are stored under `$XDG_STATE_HOME/hyprland-settings/mocha-updates/backups`, normally `~/.local/state/hyprland-settings/mocha-updates/backups`.
+Each update writes the current managed Hyprland module and Quickshell components to a timestamped `.tar.gz`, then cleanly installs the checked repository versions. Local edits to managed files are replaced; personal settings, wallpaper, and system packages stay in place. The updater reapplies your saved terminal, launcher, and file manager preferences to the `Super+Enter`, `Super+Space`, and `Super+E` bindings after installing the upstream Hyprland config. Use **Revert last Mocha update** to restore the archive if there is an issue. A failed Hyprland reload automatically restores the prior files. Archives are stored under `$XDG_STATE_HOME/hyprland-settings/mocha-updates/backups`, normally `~/.local/state/hyprland-settings/mocha-updates/backups`.
 
 ## Profiles and configuration files
 

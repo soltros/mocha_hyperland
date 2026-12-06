@@ -7,8 +7,9 @@ GridLayout {
 
     required property var screen
     readonly property var workspaceValues: Hyprland.workspaces.values
+    readonly property bool showAllOutputs: DesktopSettings.globalWorkspaces
     readonly property var visibleWorkspaces: workspaceValues
-        .filter(workspace => workspace.id > 0 && workspace.monitor?.name === screen?.name)
+        .filter(workspace => workspace.id > 0 && (showAllOutputs || workspace.monitor?.name === screen?.name))
         .sort((first, second) => first.id - second.id)
 
     property bool compact: false
