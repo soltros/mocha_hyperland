@@ -2,10 +2,19 @@
 pragma ComponentBehavior: Bound
 
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 ShellRoot {
     id: root
+
+    IpcHandler {
+        target: "appMenu"
+
+        function toggle(): void {
+            DesktopSettings.requestAppMenuToggle();
+        }
+    }
 
     SystemStats {
         id: systemStats

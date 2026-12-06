@@ -12,13 +12,18 @@ QtObject {
             return {};
         }
     }
+    property int appMenuToggleSerial: 0
+
+    function requestAppMenuToggle() {
+        appMenuToggleSerial++;
+    }
 
     readonly property var defaultPanel: [
         ["workspaces", "window"],
         ["clock"],
         ["tv", "media", "tray", "network", "bluetooth", "status", "battery", "audio", "uptime", "disk", "brightness",
          "power_profile", "microphone", "vpn", "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale",
-         "show_desktop", "app_menu", "clipboard", "weather"]
+         "app_menu", "clipboard", "weather"]
     ]
     readonly property var panelProfiles: {
         if (Array.isArray(values.panels))
@@ -63,8 +68,10 @@ QtObject {
     }
 
     function widgetEnabled(key) {
+        if (key === "show_desktop")
+            return false;
         const optional = ["uptime", "disk", "brightness", "power_profile", "microphone", "vpn",
-            "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale", "show_desktop",
+            "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale",
             "app_menu", "clipboard", "weather"].includes(key);
         return option(key, optional ? 0 : 1) !== 0;
     }

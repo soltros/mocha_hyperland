@@ -109,6 +109,7 @@ Scope {
                             model: [
                                 { key: "SUPER + ENTER", action: "Open preferred terminal" },
                                 { key: "SUPER + SPACE", action: "Open app launcher" },
+                                { key: "CTRL + SHIFT + SPACE", action: "Open applications menu" },
                                 { key: "SUPER + E", action: "Open file manager" },
                                 { key: "SUPER + Q", action: "Close focused window" },
                                 { key: "SUPER + M", action: "Log out of Hyprland" },

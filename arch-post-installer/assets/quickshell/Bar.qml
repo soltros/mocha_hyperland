@@ -197,7 +197,7 @@ PanelWindow {
         audio: audioWidget, uptime: uptimeWidget, disk: diskWidget, brightness: brightnessWidget,
         power_profile: powerProfileWidget, microphone: microphoneWidget, vpn: vpnWidget,
         keyboard: keyboardWidget, notifications: notificationsWidget, idle_inhibitor: idleWidget,
-        system_updates: systemUpdatesWidget, tailscale: tailscaleWidget, show_desktop: showDesktopWidget,
+        system_updates: systemUpdatesWidget, tailscale: tailscaleWidget,
         app_menu: appMenuWidget, clipboard: clipboardWidget, weather: weatherWidget
     })
 
@@ -224,7 +224,6 @@ PanelWindow {
     Component { id: idleWidget; IdleWidget { barWindow: root } }
     Component { id: systemUpdatesWidget; SystemUpdatesWidget {} }
     Component { id: tailscaleWidget; TailscaleWidget { barWindow: root } }
-    Component { id: showDesktopWidget; ShowDesktopWidget {} }
     Component { id: appMenuWidget; AppMenuWidget { barWindow: root } }
     Component { id: clipboardWidget; ClipboardWidget { barWindow: root } }
     Component { id: weatherWidget; WeatherWidget { barWindow: root } }
@@ -292,7 +291,7 @@ PanelWindow {
                     barWidth: barLayout.width
                     vertical: root.verticalBar
                     Layout.fillWidth: root.verticalBar
-                    Layout.alignment: root.verticalBar ? Qt.AlignHCenter : Qt.AlignVCenter
+                    Layout.alignment: root.verticalBar ? Qt.AlignHCenter : (Qt.AlignHCenter | Qt.AlignVCenter)
                     spacing: root.widgetSpacing
                 }
 

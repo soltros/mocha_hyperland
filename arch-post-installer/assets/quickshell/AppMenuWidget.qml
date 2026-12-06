@@ -16,17 +16,27 @@ BarSection {
     property string activeCategory: "All apps"
     property string launchError: ""
 
-    interactive: true
-    framed: false
-    horizontalPadding: 4
-    tooltipText: "Applications and session"
-    onClicked: {
+    function toggleMenu() {
         popup.visible = !popup.visible;
         if (popup.visible && !apps.running && entries.length === 0)
             apps.running = true;
         if (popup.visible)
             search.forceActiveFocus();
     }
+
+    Connections {
+        target: DesktopSettings
+
+        function onAppMenuToggleSerialChanged() {
+            root.toggleMenu();
+        }
+    }
+
+    interactive: true
+    framed: false
+    horizontalPadding: 4
+    tooltipText: "Applications and session"
+    onClicked: root.toggleMenu()
 
     readonly property var categories: [
         { label: "All apps", icon: 0xF0415 },
@@ -392,6 +402,7 @@ BarSection {
             id: shutdownDialog
             title: "Power off this computer?"
             modal: true
+            width: 380
             palette.button: Theme.surface0
             palette.buttonText: Theme.text
             background: Rectangle {
