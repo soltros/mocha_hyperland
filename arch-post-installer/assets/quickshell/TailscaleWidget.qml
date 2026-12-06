@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Dialogs
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -9,6 +8,7 @@ BarSection {
     id: root
     property var barWindow: null
     property string sendTarget: ""
+    property string sendPath: ""
     property string actionMessage: ""
     property string connectionError: ""
 
@@ -75,25 +75,18 @@ BarSection {
     }
 
     function sendSelected() {
-        const selected = filePicker.selectedFile;
-        if (!selected)
-            return;
-        const path = selected && selected.toLocalFile
-            ? selected.toLocalFile()
-            : decodeURIComponent(selected.toString().replace(/^file:\/\//, ""));
+        let path = sendPath.trim();
+        const home = Quickshell.env("HOME") || "";
+        if (path === "~")
+            path = home;
+        else if (path.startsWith("~/"))
+            path = home + path.slice(1);
         const target = sendTarget.trim().replace(/:+$/, "");
         if (!path || !target || sendFile.running)
             return;
         sendFile.command = ["tailscale", "file", "cp", path, target + ":"];
         sendFile.running = true;
         actionMessage = "Sending file…";
-    }
-
-    FileDialog {
-        id: filePicker
-        title: "Choose a file to send over Tailscale"
-        fileMode: FileDialog.OpenFile
-        onAccepted: root.sendSelected()
     }
 
     BarIcon {
@@ -131,7 +124,7 @@ BarSection {
         barWindow: root.barWindow
         widget: root
         implicitWidth: 360
-        implicitHeight: 220
+        implicitHeight: 260
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 14
@@ -150,6 +143,23 @@ BarSection {
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
+            }
+            TextField {
+                id: filePath
+                Layout.fillWidth: true
+                placeholderText: "File path, e.g. ~/Documents/report.pdf"
+                placeholderTextColor: Theme.overlay0
+                text: root.sendPath
+                color: Theme.text
+                selectionColor: Theme.mauve
+                selectedTextColor: Theme.base
+                background: Rectangle {
+                    radius: 8
+                    color: Theme.surface0
+                    border.width: filePath.activeFocus ? 1 : 0
+                    border.color: Theme.blue
+                }
+                onTextChanged: root.sendPath = text
             }
             TextField {
                 id: deviceName
@@ -171,9 +181,10 @@ BarSection {
             RowLayout {
                 Layout.fillWidth: true
                 MochaButton {
-                    text: sendFile.running ? "Sending…" : "Choose file and send"
-                    enabled: root.connected && !sendFile.running && root.sendTarget.trim().length > 0
-                    onClicked: filePicker.open()
+                    text: sendFile.running ? "Sending…" : "Send file"
+                    enabled: root.connected && !sendFile.running
+                        && root.sendTarget.trim().length > 0 && root.sendPath.trim().length > 0
+                    onClicked: root.sendSelected()
                 }
                 MochaButton {
                     text: receiveFiles.running ? "Receiving…" : "Receive files"
