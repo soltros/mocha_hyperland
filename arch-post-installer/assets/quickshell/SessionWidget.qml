@@ -134,8 +134,8 @@ BarSection {
             return;
         } else {
             const section = kind === "vpn" ? "network" : "power";
-            action.command = ["kitty", "-e", "sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec hyprland-settings \"$@\"",
-                "hyprland-settings", "--section", section];
+            action.command = DesktopSettings.terminalCommand(["sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec hyprland-settings \"$@\"",
+                "hyprland-settings", "--section", section]);
         }
         action.running = true;
     }

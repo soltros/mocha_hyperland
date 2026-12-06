@@ -107,7 +107,7 @@ Scope {
 
                         Repeater {
                             model: [
-                                { key: "SUPER + ENTER", action: "Open Kitty terminal" },
+                                { key: "SUPER + ENTER", action: "Open preferred terminal" },
                                 { key: "SUPER + SPACE", action: "Open app launcher" },
                                 { key: "SUPER + E", action: "Open file manager" },
                                 { key: "SUPER + Q", action: "Close focused window" },

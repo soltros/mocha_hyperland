@@ -14,7 +14,7 @@ GridLayout {
     Process {
         id: btopProcess
 
-        command: ["kitty", "-e", "btop"]
+        command: DesktopSettings.terminalCommand(["btop"])
         running: false
     }
 

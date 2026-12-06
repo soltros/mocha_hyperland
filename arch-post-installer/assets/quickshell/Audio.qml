@@ -18,7 +18,7 @@ BarSection {
     Process {
         id: mixerProcess
 
-        command: ["kitty", "-e", "pipemixer"]
+        command: DesktopSettings.terminalCommand(["pipemixer"])
         running: false
     }
 

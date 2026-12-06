@@ -43,7 +43,7 @@ BarSection {
     Process {
         id: settingsProcess
 
-        command: ["kitty", "-e", "sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec hyprland-settings \"$@\"", "hyprland-settings", "--section", "network"]
+        command: DesktopSettings.terminalCommand(["sh", "-c", "PATH=\"$HOME/.local/bin:$PATH\" exec hyprland-settings \"$@\"", "hyprland-settings", "--section", "network"])
         running: false
     }
 
