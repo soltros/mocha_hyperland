@@ -128,7 +128,7 @@ BarSection {
         barWindow: root.barWindow
         widget: root
         implicitWidth: 360
-        implicitHeight: 260
+        implicitHeight: 300
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 14
@@ -146,6 +146,14 @@ BarSection {
                 color: Theme.red
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
+                wrapMode: Text.Wrap
+            }
+            Text {
+                Layout.fillWidth: true
+                text: "On Linux, file send may require your account to be the Tailscale operator when tailscaled runs as root. If access is denied, run `sudo tailscale set --operator=$USER` once."
+                color: Theme.overlay0
+                font.family: Theme.fontFamily
+                font.pixelSize: 10
                 wrapMode: Text.Wrap
             }
             TextField {

@@ -66,7 +66,7 @@ end)
 local mod = "SUPER"
 hl.bind(mod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("fuzzel"))
-hl.bind("CTRL + SHIFT + SPACE", hl.dsp.exec_cmd("quickshell --path '" .. dataHome .. "/hyprshell/quickshell' ipc call appMenu toggle"))
+hl.bind("CTRL + SUPER + SPACE", hl.dsp.exec_cmd("quickshell --path '" .. dataHome .. "/hyprshell/quickshell' ipc call appMenu toggle"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd("thunar"))
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind(mod .. " + W", hl.dsp.layout("togglesplit"))
