@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell.Io
 
@@ -6,24 +8,50 @@ BarSection {
 
     property bool showingDesktop: false
     property var savedClients: []
+    property var moveQueue: []
+    property bool targetDesktopState: false
+    property int failedMoves: 0
+    property string operationStatus: ""
 
     interactive: true
-    tooltipText: showingDesktop ? "Restore windows" : "Show desktop"
-    onClicked: if (!clients.running && !action.running) {
-        if (showingDesktop) {
-            action.command = restoreCommands();
-            action.running = true;
-        } else {
+    tooltipText: operationStatus || (showingDesktop ? "Restore windows" : "Show desktop")
+    onClicked: {
+        if (clients.running || action.running)
+            return;
+        operationStatus = "";
+        if (showingDesktop)
+            restoreWindows();
+        else
             clients.running = true;
-        }
     }
 
-    function restoreCommands() {
-        const commands = [];
-        savedClients.forEach(client => commands.push(
-            "hyprctl dispatch movetoworkspacesilent " + client.workspace + ",address:" + client.address));
-        commands.push("hyprctl dispatch togglespecialworkspace mocha-desktop");
-        return ["sh", "-c", commands.join("; ")];
+    function restoreWindows() {
+        const commands = savedClients.map(client =>
+            client.workspace + ",address:" + client.address);
+        beginMoves(commands, false);
+    }
+
+    function beginMoves(commands, targetState) {
+        moveQueue = commands;
+        targetDesktopState = targetState;
+        failedMoves = 0;
+        if (moveQueue.length === 0) {
+            operationStatus = targetState ? "No windows to hide" : "No windows to restore";
+            return;
+        }
+        runNextMove();
+    }
+
+    function runNextMove() {
+        if (moveQueue.length === 0) {
+            showingDesktop = targetDesktopState;
+            operationStatus = failedMoves ? failedMoves + " window move(s) failed" : "";
+            return;
+        }
+        const move = moveQueue[0];
+        moveQueue = moveQueue.slice(1);
+        action.command = ["hyprctl", "dispatch", "movetoworkspacesilent", move];
+        action.running = true;
     }
 
     Process {
@@ -33,24 +61,32 @@ BarSection {
             onStreamFinished: {
                 try {
                     root.savedClients = JSON.parse(text)
-                        .filter(client => client.mapped && !client.hidden && client.workspace?.id > 0)
-                        .map(client => ({ address: client.address, workspace: client.workspace.id }));
-                    if (root.savedClients.length) {
-                        action.command = ["sh", "-c", root.savedClients.map(client =>
-                            "hyprctl dispatch movetoworkspacesilent special:mocha-desktop,address:" + client.address)
-                            .concat(["hyprctl dispatch togglespecialworkspace mocha-desktop"]).join("; ")];
-                        action.running = true;
-                    }
+                        .filter(client => client.mapped && !client.hidden && Number(client.workspace?.id) > 0)
+                        .map(client => ({
+                            address: client.address,
+                            workspace: client.workspace.id
+                        }));
+                    root.beginMoves(root.savedClients.map(client =>
+                        "special:mocha-desktop,address:" + client.address), true);
                 } catch (error) {
+                    root.operationStatus = "Couldn't read Hyprland's window list";
                     root.savedClients = [];
                 }
             }
+        }
+        onExited: code => {
+            if (code !== 0)
+                root.operationStatus = "Couldn't read Hyprland's window list";
         }
     }
 
     Process {
         id: action
-        onExited: code => root.showingDesktop = code === 0 ? !root.showingDesktop : root.showingDesktop
+        onExited: code => {
+            if (code !== 0)
+                root.failedMoves += 1;
+            root.runNextMove();
+        }
     }
 
     BarIcon {

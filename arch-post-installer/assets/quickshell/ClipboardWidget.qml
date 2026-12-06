@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -10,6 +12,7 @@ BarSection {
     property string selectedText: ""
     property string qrPath: ""
     property int qrVersion: 0
+    property string actionMessage: ""
 
     interactive: true
     tooltipText: "Clipboard history and QR code"
@@ -38,11 +41,25 @@ BarSection {
     Process { id: copy; }
     Process { id: qrGenerator; }
     Connections {
+        target: copy
+        function onExited(code) {
+            root.actionMessage = code === 0 ? "Copied to clipboard" : "Copy failed · check cliphist and wl-clipboard";
+        }
+    }
+    Connections {
         target: qrGenerator
-        function onExited(code) { if (code === 0) root.qrVersion += 1; }
+        function onExited(code) {
+            if (code === 0) {
+                root.qrVersion += 1;
+                root.actionMessage = "QR code ready";
+            } else {
+                root.actionMessage = "QR generation failed · install qrencode";
+            }
+        }
     }
 
     function copyEntry(id) {
+        actionMessage = "Copying…";
         copy.command = ["sh", "-c", "cliphist decode \"$1\" | wl-copy", "mocha-clip", id];
         copy.running = true;
         popup.visible = false;
@@ -50,6 +67,7 @@ BarSection {
 
     function makeQr(id, preview) {
         selectedText = preview;
+        actionMessage = "Generating QR…";
         qrPath = "/tmp/mocha-clipboard-qr.png";
         qrGenerator.command = ["sh", "-c", "command -v qrencode >/dev/null 2>&1 || exit 127; cliphist decode \"$1\" | qrencode -o \"$2\" -s 6 -m 2", "mocha-qr", id, qrPath];
         qrGenerator.running = true;
@@ -88,20 +106,37 @@ BarSection {
                 Layout.fillHeight: true
                 clip: true
                 model: root.history
-                delegate: Item {
+                delegate: Rectangle {
                     required property var modelData
                     width: entries.width
-                    height: 48
+                    height: 52
+                    radius: 9
+                    color: entryHover.hovered ? Theme.surface0 : "transparent"
                     RowLayout {
                         anchors.fill: parent
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 8
+                        spacing: 8
                         Text {
                             Layout.fillWidth: true
                             text: modelData.preview
                             color: Theme.text
                             elide: Text.ElideRight
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
                         }
-                        Button { text: "Copy"; onClicked: root.copyEntry(modelData.id) }
-                        Button { text: "QR"; onClicked: root.makeQr(modelData.id, modelData.preview) }
+                        MochaButton {
+                            text: "Copy"
+                            onClicked: root.copyEntry(modelData.id)
+                        }
+                        MochaButton {
+                            text: "QR"
+                            quiet: true
+                            onClicked: root.makeQr(modelData.id, modelData.preview)
+                        }
+                    }
+                    HoverHandler {
+                        id: entryHover
                     }
                 }
             }
@@ -118,6 +153,13 @@ BarSection {
                 visible: qrGenerator.running
                 text: "Generating QR…"
                 color: Theme.subtext0
+            }
+            Text {
+                visible: root.actionMessage.length > 0 && !qrGenerator.running
+                text: root.actionMessage
+                color: root.actionMessage.includes("failed") ? Theme.red : Theme.subtext0
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
             }
         }
     }

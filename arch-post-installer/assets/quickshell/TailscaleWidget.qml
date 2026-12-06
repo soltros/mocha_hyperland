@@ -10,20 +10,14 @@ BarSection {
     property var barWindow: null
     property string sendTarget: ""
     property string actionMessage: ""
+    property string connectionError: ""
 
     property string state: ""
     readonly property bool connected: state === "Running"
 
-    interactive: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    interactive: false
     tooltipText: "Tailscale: " + (connected ? "Connected" : state === "Starting" ? "Connecting" : "Disconnected")
         + " · left-click shows online devices · right-click shows all devices"
-
-    onClicked: mouse => {
-        const terminal = mouse.button === Qt.RightButton ? allDevices : onlineDevices;
-        if (!terminal.running)
-            terminal.running = true;
-    }
 
     Process {
         id: sampler
@@ -38,7 +32,15 @@ BarSection {
                 }
             }
         }
-        stderr: StdioCollector {}
+        stderr: StdioCollector { id: samplerErrors }
+        onExited: code => {
+            if (code !== 0) {
+                root.state = "Stopped";
+                root.connectionError = samplerErrors.text.trim();
+            } else {
+                root.connectionError = "";
+            }
+        }
     }
 
     Timer {
@@ -60,7 +62,9 @@ BarSection {
 
     Process {
         id: sendFile
-        onExited: code => root.actionMessage = code === 0 ? "File sent" : "Send failed · check device name and Tailscale version"
+        stderr: StdioCollector { id: sendErrors }
+        onExited: code => root.actionMessage = code === 0 ? "File sent"
+            : sendErrors.text.trim() || "Send failed · check the device name and tailnet connection"
     }
 
     Process {
@@ -71,10 +75,16 @@ BarSection {
     }
 
     function sendSelected() {
-        const path = decodeURIComponent(filePicker.selectedFile.toString().replace(/^file:\/\//, ""));
-        if (!path || !sendTarget.trim() || sendFile.running)
+        const selected = filePicker.selectedFile;
+        if (!selected)
             return;
-        sendFile.command = ["tailscale", "file", "cp", path, sendTarget.trim() + ":"];
+        const path = selected && selected.toLocalFile
+            ? selected.toLocalFile()
+            : decodeURIComponent(selected.toString().replace(/^file:\/\//, ""));
+        const target = sendTarget.trim().replace(/:+$/, "");
+        if (!path || !target || sendFile.running)
+            return;
+        sendFile.command = ["tailscale", "file", "cp", path, target + ":"];
         sendFile.running = true;
         actionMessage = "Sending file…";
     }
@@ -87,8 +97,19 @@ BarSection {
     }
 
     BarIcon {
+        id: tailscaleIcon
         text: String.fromCodePoint(0xF15FC)
         color: root.connected ? Theme.green : Theme.red
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: mouse => {
+                const terminal = mouse.button === Qt.RightButton ? allDevices : onlineDevices;
+                if (!terminal.running)
+                    terminal.running = true;
+            }
+        }
     }
 
     Text {
@@ -98,8 +119,8 @@ BarSection {
         font.pixelSize: 15
         MouseArea {
             anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
             cursorShape: Qt.PointingHandCursor
-            enabled: root.connected
             onClicked: transferPopup.visible = !transferPopup.visible
         }
         HoverHandler {}
@@ -121,23 +142,42 @@ BarSection {
                 font.family: Theme.fontFamily
                 font.bold: true
             }
+            Text {
+                visible: !root.connected
+                Layout.fillWidth: true
+                text: root.connectionError || "Tailscale is disconnected. Connect to your tailnet before sending or receiving files."
+                color: Theme.red
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+            }
             TextField {
                 id: deviceName
                 Layout.fillWidth: true
                 placeholderText: "Device name from your tailnet"
+                placeholderTextColor: Theme.overlay0
                 text: root.sendTarget
+                color: Theme.text
+                selectionColor: Theme.mauve
+                selectedTextColor: Theme.base
+                background: Rectangle {
+                    radius: 8
+                    color: Theme.surface0
+                    border.width: deviceName.activeFocus ? 1 : 0
+                    border.color: Theme.blue
+                }
                 onTextChanged: root.sendTarget = text
             }
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                MochaButton {
                     text: sendFile.running ? "Sending…" : "Choose file and send"
-                    enabled: !sendFile.running && root.sendTarget.trim().length > 0
+                    enabled: root.connected && !sendFile.running && root.sendTarget.trim().length > 0
                     onClicked: filePicker.open()
                 }
-                Button {
+                MochaButton {
                     text: receiveFiles.running ? "Receiving…" : "Receive files"
-                    enabled: !receiveFiles.running
+                    enabled: root.connected && !receiveFiles.running
                     onClicked: receiveFiles.running = true
                 }
             }
