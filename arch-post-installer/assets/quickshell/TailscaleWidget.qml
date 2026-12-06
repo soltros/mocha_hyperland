@@ -105,18 +105,22 @@ BarSection {
         }
     }
 
-    Text {
-        text: String.fromCodePoint(0xF0485)
+    BarIcon {
+        id: transferIcon
+        text: String.fromCodePoint(0xF1D8)
         color: Theme.blue
-        font.family: "Symbols Nerd Font Mono"
-        font.pixelSize: 15
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton
             cursorShape: Qt.PointingHandCursor
             onClicked: transferPopup.visible = !transferPopup.visible
         }
-        HoverHandler {}
+        HoverHandler { id: transferHover }
+        BarTooltip {
+            target: transferIcon
+            text: "Tailscale file transfer"
+            hovered: transferHover.hovered
+        }
     }
 
     BarPopup {
