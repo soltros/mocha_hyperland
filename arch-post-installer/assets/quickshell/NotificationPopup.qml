@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -27,6 +29,14 @@ CardPanel {
         const seconds = DesktopSettings.option("notification_seconds", 0);
         hideTimer.interval = seconds > 0 ? Math.min(30, seconds) * 1000 : (requested > 0 ? requested : 5000);
         hideTimer.restart();
+    }
+
+    function iconSource(icon) {
+        if (!icon)
+            return "";
+        if (icon.startsWith("/") || icon.includes("://"))
+            return icon;
+        return Quickshell.iconPath(icon, true);
     }
 
     onNotificationChanged: {
@@ -108,7 +118,7 @@ CardPanel {
 
         IconImage {
             visible: root.content !== null && source.toString().length > 0
-            source: root.content !== null ? root.content.appIcon : ""
+            source: root.content !== null ? root.iconSource(root.content.appIcon) : ""
             Layout.preferredWidth: visible ? 48 : 0
             Layout.preferredHeight: visible ? 48 : 0
             Layout.alignment: Qt.AlignTop
