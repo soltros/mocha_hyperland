@@ -9,6 +9,8 @@ import Quickshell.Wayland
 PanelWindow {
     id: root
 
+    // Variants supplies this role to bound delegates only when it is declared.
+    required property var modelData
     required property var screenData
     required property var panelData
     required property string panelPosition
