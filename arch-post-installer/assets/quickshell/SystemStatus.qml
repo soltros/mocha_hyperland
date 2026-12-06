@@ -19,6 +19,10 @@ GridLayout {
     }
 
     BarSection {
+        id: cpuSection
+        Layout.minimumWidth: root.vertical ? 0 : 138
+        Layout.preferredWidth: root.vertical ? -1 : 138
+        Layout.maximumWidth: root.vertical ? Number.POSITIVE_INFINITY : 138
         Layout.fillWidth: root.vertical
         Layout.alignment: root.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
         interactive: true
@@ -33,6 +37,10 @@ GridLayout {
         }
 
         Text {
+            Layout.minimumWidth: 34
+            Layout.preferredWidth: 34
+            Layout.maximumWidth: 34
+            horizontalAlignment: Text.AlignRight
             text: Math.round(root.stats.cpuPercent) + "%"
             color: Theme.text
             font.family: Theme.monoFontFamily
@@ -42,6 +50,10 @@ GridLayout {
 
         Text {
             visible: !root.vertical && root.stats.cpuTemp > 0
+            Layout.minimumWidth: 30
+            Layout.preferredWidth: 30
+            Layout.maximumWidth: 30
+            horizontalAlignment: Text.AlignRight
             text: Math.round(root.stats.cpuTemp) + "°"
             color: Theme.subtext0
             font.family: Theme.monoFontFamily
@@ -51,6 +63,10 @@ GridLayout {
 
         Text {
             visible: !root.vertical && root.stats.cpuFrequency > 0
+            Layout.minimumWidth: 30
+            Layout.preferredWidth: 30
+            Layout.maximumWidth: 30
+            horizontalAlignment: Text.AlignRight
             text: root.stats.cpuFrequency.toFixed(1) + "G"
             color: Theme.subtext0
             font.family: Theme.monoFontFamily

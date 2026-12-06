@@ -8,17 +8,22 @@ BarSection {
 
     required property var hostWindow
     readonly property var items: SystemTray.items.values
+    property int mode: DesktopSettings.option("tray_mode", 0)
+    property bool drawerOpen: false
 
-    visible: items.length > 0
+    visible: items.length > 0 && mode !== 2
+    interactive: mode === 1
+    onClicked: if (mode === 1) drawerOpen = !drawerOpen
     horizontalPadding: 6
     spacing: 1
-    tooltipText: "System tray"
+    tooltipText: mode === 1 ? "System tray · click to open" : "System tray"
 
     implicitHeight: compactBar ? trayGrid.implicitHeight + 4 : Theme.controlHeight
 
     GridLayout {
         id: trayGrid
 
+        visible: root.mode === 0
         columns: root.compactBar ? 2 : Math.max(1, root.items.length)
         rowSpacing: 1
         columnSpacing: 1
@@ -66,6 +71,76 @@ BarSection {
                     }
 
                     onWheel: wheel => trayButton.modelData.scroll(wheel.angleDelta.y, false)
+                }
+            }
+        }
+    }
+
+    BarIcon {
+        visible: root.mode === 1
+        text: String.fromCodePoint(0xF0131)
+        color: Theme.text
+        Rectangle {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            width: 14
+            height: 14
+            radius: 7
+            color: Theme.blue
+            Text {
+                anchors.centerIn: parent
+                text: String(root.items.length)
+                color: Theme.base
+                font.pixelSize: 9
+            }
+        }
+    }
+
+    BarPopup {
+        id: drawer
+        barWindow: root.hostWindow
+        widget: root
+        visible: root.mode === 1 && root.visible && root.drawerOpen
+        implicitWidth: 240
+        implicitHeight: Math.min(320, trayFlow.implicitHeight + 28)
+        onVisibleChanged: if (!visible) root.drawerOpen = false
+
+        Flow {
+            id: trayFlow
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
+            Repeater {
+                model: root.items
+                delegate: Rectangle {
+                    required property var modelData
+                    width: 44
+                    height: 44
+                    radius: 8
+                    color: trayItemMouse.containsMouse ? Theme.surface1 : "transparent"
+                    IconImage {
+                        anchors.centerIn: parent
+                        width: 22
+                        height: 22
+                        source: modelData.icon
+                    }
+                    MouseArea {
+                        id: trayItemMouse
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                        hoverEnabled: true
+                        onClicked: mouse => {
+                            const item = parent.modelData;
+                            if (mouse.button === Qt.MiddleButton) {
+                                item.secondaryActivate();
+                            } else if (mouse.button === Qt.RightButton || item.onlyMenu) {
+                                item.display(drawer, 0, parent.height);
+                            } else {
+                                item.activate();
+                                root.drawerOpen = false;
+                            }
+                        }
+                    }
                 }
             }
         }

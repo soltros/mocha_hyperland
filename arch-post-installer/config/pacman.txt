@@ -6,6 +6,9 @@ fd
 duf
 wtype
 wl-clipboard
+cliphist
+qrencode
+curl
 ydotool
 papirus-icon-theme
 zsh

@@ -32,7 +32,7 @@ GridLayout {
                 case "window": return item.title.length > 0;
                 case "tv": return TvMode.allowed && TvMode.tvMonitor !== null;
                 case "media": return item.player !== null;
-                case "tray": return item.items.length > 0;
+                case "tray": return item.items.length > 0 && DesktopSettings.option("tray_mode", 0) !== 2;
                 case "battery":
                 case "audio":
                 case "brightness":

@@ -12,6 +12,13 @@ network, Bluetooth, PipeWire, screenshot, media, display, and file-sharing
 support configured in the post-installer branch. Thunar includes GVfs SMB,
 NFS, MTP, and network discovery backends. The settings app includes display,
 wallpaper, Wi-Fi/Ethernet/VPN (including WireGuard), and Bluetooth controls.
+Its optional Quickshell widgets include a searchable application and session
+menu, show desktop, VPN profile controls, Tailscale file send/receive, clipboard
+history with QR generation, and Open-Meteo weather. Hyprland Settings supports
+multiple independently placed, sized, and configured panels, including
+auto-hide and intellihide. Widget visibility and placement are managed in the
+app. Its system updater handles both
+Pacman and installed Flatpak applications.
 
 ## Install
 

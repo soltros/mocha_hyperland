@@ -41,12 +41,13 @@ def install_hyprshell(root, home, write):
     for name in (
         'BarTooltip.qml', 'BarSection.qml', 'BarPopup.qml', 'SessionWidget.qml', 'MicrophoneWidget.qml', 'IdleSession.qml',
         'IdleWidget.qml', 'NotificationHistory.qml', 'NotificationsWidget.qml',
-        'SystemUpdatesWidget.qml', 'TailscaleWidget.qml',
+        'SystemUpdatesWidget.qml', 'TailscaleWidget.qml', 'ShowDesktopWidget.qml',
+        'AppMenuWidget.qml', 'ClipboardWidget.qml', 'WeatherWidget.qml',
         'DesktopSettings.qml', 'NotificationPopup.qml', 'NotificationManager.qml',
         'KeybindsPopup.qml', 'TvMode.qml', 'TvModeButton.qml', 'Clock.qml',
         'SystemStatus.qml', 'Workspaces.qml', 'Audio.qml', 'Battery.qml', 'BarIcon.qml',
         'NetworkIndicator.qml', 'BluetoothIndicator.qml', 'PanelZone.qml', 'UtilityWidget.qml',
-        'ActiveWindow.qml', 'Media.qml', 'Tray.qml', 'Bar.qml',
+        'ActiveWindow.qml', 'Media.qml', 'Tray.qml', 'Bar.qml', 'shell.qml',
     ):
         write(repo / 'quickshell' / name, (root / 'assets/quickshell' / name).read_text())
 

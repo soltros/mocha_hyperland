@@ -17,34 +17,55 @@ QtObject {
         ["workspaces", "window"],
         ["clock"],
         ["tv", "media", "tray", "network", "bluetooth", "status", "battery", "audio", "uptime", "disk", "brightness",
-         "power_profile", "microphone", "vpn", "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale"]
+         "power_profile", "microphone", "vpn", "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale",
+         "show_desktop", "app_menu", "clipboard", "weather"]
     ]
-    readonly property var panel: {
-        const configured = values.panel;
-        if (!Array.isArray(configured) || configured.length !== defaultPanel.length)
-            return defaultPanel;
-        const known = new Set();
-        defaultPanel.forEach(zone => zone.forEach(widget => known.add(widget)));
-        const seen = new Set();
-        const zones = defaultPanel.map((_, index) => {
-            const zone = configured[index];
-            return Array.isArray(zone) ? zone.filter(widget => {
-                if (!known.has(widget) || seen.has(widget))
-                    return false;
-                seen.add(widget);
-                return true;
-            }) : [];
+    readonly property var panelProfiles: {
+        if (Array.isArray(values.panels))
+            return values.panels;
+        const legacyWidgets = Array.isArray(values.panel) && values.panel.length === 3 ? values.panel : defaultPanel;
+        return [{
+            id: "legacy-main",
+            name: "Main panel",
+            output: "*",
+            position: "Per display",
+            length: 100,
+            thickness: Theme.barHeight,
+            hide_behavior: "Always visible",
+            enabled: true,
+            widgets: legacyWidgets
+        }];
+    }
+    readonly property var panel: panelProfiles[0]?.widgets ?? [[], [], []]
+    readonly property var panelInstances: {
+        const result = [];
+        const screens = Quickshell.screens;
+        panelProfiles.forEach(panel => {
+            if (panel.enabled === false)
+                return;
+            screens.forEach(screen => {
+                if (panel.output !== "*" && panel.output !== screen.name)
+                    return;
+                const edge = panel.position === "Per display" ? (values.bars?.[screen.name] ?? "Top") : panel.position;
+                if (edge === "Hidden")
+                    return;
+                const instancePanel = Object.assign({}, panel);
+                if (panel.position === "Per display")
+                    instancePanel.thickness = edge === "Left" || edge === "Right" ? 88 : Theme.barHeight;
+                const previous = result.filter(instance =>
+                    instance.screen.name === screen.name && instance.position === edge);
+                const stackOffset = previous.reduce((total, instance) =>
+                    total + Math.round((Number(instance.panel.thickness) || Theme.barHeight) * barScale(screen)), 0);
+                result.push({ screen: screen, panel: instancePanel, position: edge, stackIndex: previous.length, stackOffset: stackOffset });
+            });
         });
-        defaultPanel.forEach((zone, index) => zone.forEach(widget => {
-            if (!seen.has(widget))
-                zones[index].push(widget);
-        }));
-        return zones;
+        return result;
     }
 
     function widgetEnabled(key) {
         const optional = ["uptime", "disk", "brightness", "power_profile", "microphone", "vpn",
-            "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale"].includes(key);
+            "keyboard", "notifications", "idle_inhibitor", "system_updates", "tailscale", "show_desktop",
+            "app_menu", "clipboard", "weather"].includes(key);
         return option(key, optional ? 0 : 1) !== 0;
     }
 
@@ -60,12 +81,19 @@ QtObject {
     }
 
     function placement(screen) {
-        return values.bars?.[screen?.name] ?? "Top";
+        const panel = panelProfiles.find(item =>
+            item.enabled !== false && (item.output === "*" || item.output === screen?.name));
+        return panel?.position && panel.position !== "Per display" ? panel.position : values.bars?.[screen?.name] ?? "Top";
     }
 
     function panelThickness(screen) {
-        const edge = placement(screen);
-        return Math.round((edge === "Left" || edge === "Right" ? 88 : Theme.barHeight) * barScale(screen));
+        const panel = panelProfiles.find(item =>
+            item.enabled !== false && (item.output === "*" || item.output === screen?.name));
+        const edge = panel?.position === "Per display" ? (values.bars?.[screen?.name] ?? "Top") : panel?.position;
+        const thickness = panel?.position === "Per display"
+            ? (edge === "Left" || edge === "Right" ? 88 : Theme.barHeight)
+            : panel?.thickness ?? Theme.barHeight;
+        return Math.round(thickness * barScale(screen));
     }
 
     function barScale(screen) {
