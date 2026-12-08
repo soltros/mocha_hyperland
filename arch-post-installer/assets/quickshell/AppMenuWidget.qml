@@ -74,11 +74,13 @@ BarSection {
                 const fields = line.split("\t");
                 const desktopFile = fields[1] || "";
                 const desktopId = desktopFile.split("/").pop().replace(/\.desktop$/, "");
+                const iconIdentity = [desktopId, fields[2] || "", fields.slice(3).join("\t"), fields[0] || ""].join(" ").toLowerCase();
                 return {
                     name: fields[0] || "Application",
                     desktopId: desktopId,
                     categories: fields[2] || "",
-                    iconGlyph: DesktopSettings.appIconFor([desktopId, fields[2] || "", fields.slice(3).join("\t"), fields[0] || ""].join(" "))
+                    iconGlyph: DesktopSettings.appIconFor(iconIdentity),
+                    braveIcon: iconIdentity.includes("brave")
                 };
             }).sort((a, b) => a.name.localeCompare(b.name));
         }
@@ -311,7 +313,19 @@ BarSection {
                                 Layout.preferredHeight: 34
                                 radius: 9
                                 color: Theme.mantle
+                                Image {
+                                    visible: modelData.braveIcon
+                                    anchors.centerIn: parent
+                                    source: Qt.resolvedUrl("icons/BraveGlyph.svg")
+                                    sourceSize.width: 22
+                                    sourceSize.height: 22
+                                    width: 22
+                                    height: 22
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                }
                                 Text {
+                                    visible: !modelData.braveIcon
                                     anchors.centerIn: parent
                                     text: String.fromCodePoint(modelData.iconGlyph)
                                     color: Theme.mauve
