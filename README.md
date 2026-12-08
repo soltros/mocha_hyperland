@@ -15,7 +15,7 @@ wallpaper, Wi-Fi/Ethernet/VPN (including WireGuard), and Bluetooth controls.
 Its Panel section can keep a single LG panel enabled while showing workspace
 dots from every output and the globally focused window title.
 Its optional Quickshell widgets include a searchable application and session
-application menu (bar button or Ctrl+Shift+Space), VPN profile controls, Tailscale file send/receive, clipboard
+application menu (bar button or Ctrl+Super+Space), VPN profile controls, Tailscale file send/receive, clipboard
 history with QR generation, and Open-Meteo weather. Hyprland Settings supports
 multiple independently placed, sized, and configured panels, including
 auto-hide and intellihide. Widget visibility and placement are managed in the

@@ -26,7 +26,6 @@ BarSection {
         && (DesktopSettings.globalWindowTitle || (Niri.available ? true : toplevel.monitor === hyprMonitor))
     readonly property string title: belongsHere ? toplevel.title ?? "" : ""
     readonly property int appIcon: DesktopSettings.appIconFor(appId)
-    readonly property bool useBraveIcon: appId.includes("brave")
     readonly property real maxWidgetWidth: Math.round(screen.width * 0.22)
     readonly property int iconSlotWidth: 20
     property bool iconOnly: false
@@ -41,7 +40,6 @@ BarSection {
     tooltipText: title
 
     Text {
-        visible: !root.useBraveIcon
         Layout.preferredWidth: root.iconSlotWidth
         Layout.minimumWidth: root.iconSlotWidth
         Layout.maximumWidth: root.iconSlotWidth
@@ -51,19 +49,6 @@ BarSection {
         font.pixelSize: 17
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-    }
-
-    Image {
-        visible: root.useBraveIcon
-        source: Qt.resolvedUrl("icons/BraveGlyph.svg")
-        sourceSize.width: 20
-        sourceSize.height: 20
-        Layout.preferredWidth: root.iconSlotWidth
-        Layout.minimumWidth: root.iconSlotWidth
-        Layout.maximumWidth: root.iconSlotWidth
-        Layout.preferredHeight: 20
-        fillMode: Image.PreserveAspectFit
-        smooth: true
     }
 
     Text {
