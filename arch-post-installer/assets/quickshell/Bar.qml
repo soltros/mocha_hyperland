@@ -203,7 +203,7 @@ PanelWindow {
 
     Component { id: niriWorkspaces; NiriWorkspaces { screen: root.screen } }
     Component { id: hyprlandWorkspaces; Workspaces { screen: root.screen; compact: root.verticalBar } }
-    Component { id: windowWidget; ActiveWindow { screen: root.screen; iconOnly: root.verticalBar; titleMaximumWidth: Math.round(root.screen.width * 0.23) } }
+    Component { id: windowWidget; ActiveWindow { screen: root.screen; iconOnly: root.verticalBar } }
     Component { id: clockWidget; Clock { barWindow: root } }
     Component { id: tvWidget; TvModeButton {} }
     Component { id: mediaWidget; Media { manager: root.mediaManager; iconOnly: root.verticalBar } }

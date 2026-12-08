@@ -27,15 +27,24 @@ BarSection {
     readonly property string title: belongsHere ? toplevel.title ?? "" : ""
     readonly property int appIcon: DesktopSettings.appIconFor(appId)
     readonly property bool useBraveIcon: appId.includes("brave")
+    readonly property real maxWidgetWidth: Math.round(screen.width * 0.22)
+    readonly property int iconSlotWidth: 20
     property bool iconOnly: false
-    property int titleMaximumWidth: Math.max(1000, Math.round(screen.width * 0.5))
+    readonly property int titleMaximumWidth: Math.max(0,
+        Math.round(maxWidgetWidth - horizontalPadding * 2 - iconSlotWidth - spacing))
 
     visible: title.length > 0
-    Layout.maximumWidth: titleMaximumWidth + horizontalPadding * 2
+    clip: true
+    Layout.preferredWidth: Math.min(implicitWidth,
+        iconOnly ? iconSlotWidth + horizontalPadding * 2 : maxWidgetWidth)
+    Layout.maximumWidth: iconOnly ? iconSlotWidth + horizontalPadding * 2 : maxWidgetWidth
     tooltipText: title
 
     Text {
         visible: !root.useBraveIcon
+        Layout.preferredWidth: root.iconSlotWidth
+        Layout.minimumWidth: root.iconSlotWidth
+        Layout.maximumWidth: root.iconSlotWidth
         text: String.fromCodePoint(root.appIcon)
         color: Theme.mauve
         font.family: "Symbols Nerd Font Mono"
@@ -49,7 +58,9 @@ BarSection {
         source: Qt.resolvedUrl("icons/BraveGlyph.svg")
         sourceSize.width: 20
         sourceSize.height: 20
-        Layout.preferredWidth: 20
+        Layout.preferredWidth: root.iconSlotWidth
+        Layout.minimumWidth: root.iconSlotWidth
+        Layout.maximumWidth: root.iconSlotWidth
         Layout.preferredHeight: 20
         fillMode: Image.PreserveAspectFit
         smooth: true
@@ -57,6 +68,9 @@ BarSection {
 
     Text {
         visible: !root.iconOnly
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.preferredWidth: Math.min(implicitWidth, root.titleMaximumWidth)
         Layout.maximumWidth: root.titleMaximumWidth
         text: root.title
         color: Theme.text
