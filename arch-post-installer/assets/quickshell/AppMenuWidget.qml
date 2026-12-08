@@ -3,9 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 
 BarSection {
     id: root
@@ -75,11 +73,12 @@ BarSection {
             onStreamFinished: root.entries = text.trim().split("\n").filter(Boolean).map(line => {
                 const fields = line.split("\t");
                 const desktopFile = fields[1] || "";
+                const desktopId = desktopFile.split("/").pop().replace(/\.desktop$/, "");
                 return {
                     name: fields[0] || "Application",
-                    desktopId: desktopFile.split("/").pop().replace(/\.desktop$/, ""),
+                    desktopId: desktopId,
                     categories: fields[2] || "",
-                    icon: fields.slice(3).join("\t") || "application-x-executable"
+                    iconGlyph: DesktopSettings.appIconFor([desktopId, fields[2] || "", fields.slice(3).join("\t"), fields[0] || ""].join(" "))
                 };
             }).sort((a, b) => a.name.localeCompare(b.name));
         }
@@ -312,11 +311,14 @@ BarSection {
                                 Layout.preferredHeight: 34
                                 radius: 9
                                 color: Theme.mantle
-                                IconImage {
+                                Text {
                                     anchors.centerIn: parent
-                                    width: 22
-                                    height: 22
-                                    source: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                                    text: String.fromCodePoint(modelData.iconGlyph)
+                                    color: Theme.mauve
+                                    font.family: "Symbols Nerd Font Mono"
+                                    font.pixelSize: 20
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
                                 }
                             }
                             ColumnLayout {

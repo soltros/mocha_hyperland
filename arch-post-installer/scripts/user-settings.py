@@ -50,6 +50,8 @@ def install_hyprshell(root, home, write):
         'ActiveWindow.qml', 'Media.qml', 'Tray.qml', 'Bar.qml', 'shell.qml',
     ):
         write(repo / 'quickshell' / name, (root / 'assets/quickshell' / name).read_text())
+    for icon in (root / 'assets/quickshell/icons').glob('*.svg'):
+        write(repo / 'quickshell/icons' / icon.name, icon.read_text())
 
     config_dir = home / '.config/hypr'
     module_path = config_dir / 'soltros.lua'
