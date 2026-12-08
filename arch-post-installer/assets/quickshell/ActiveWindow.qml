@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 
 BarSection {
@@ -26,6 +27,7 @@ BarSection {
         && (DesktopSettings.globalWindowTitle || (Niri.available ? true : toplevel.monitor === hyprMonitor))
     readonly property string title: belongsHere ? toplevel.title ?? "" : ""
     readonly property int appIcon: iconForApp(appId)
+    readonly property bool useBraveIcon: appId.includes("brave")
     property bool iconOnly: false
     property int titleMaximumWidth: Math.max(1000, Math.round(screen.width * 0.5))
 
@@ -34,7 +36,7 @@ BarSection {
     // matching Nerd Font family icon where Nerd Fonts has no app-specific logo.
     function iconForApp(identity) {
         const id = String(identity).toLowerCase();
-        if (id.includes("brave") || id.includes("chrom") || id.includes("browserclaw")) return 0xe743; // nf-dev-chrome
+        if (id.includes("chrom") || id.includes("browserclaw")) return 0xe743; // nf-dev-chrome
         if (id.includes("firefox") || id.includes("waterfox")) return 0xe745; // nf-dev-firefox
         if (id.includes("thunderbird")) return 0xf0e0; // nf-fa-envelope
         if (id.includes("kitty")) return 0xf011b; // nf-md-cat
@@ -73,12 +75,24 @@ BarSection {
     tooltipText: title
 
     Text {
+        visible: !root.useBraveIcon
         text: String.fromCodePoint(root.appIcon)
         color: Theme.mauve
         font.family: "Symbols Nerd Font Mono"
         font.pixelSize: 17
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+    }
+
+    Image {
+        visible: root.useBraveIcon
+        source: Quickshell.iconPath("brave-browser", "application-x-executable")
+        sourceSize.width: 20
+        sourceSize.height: 20
+        Layout.preferredWidth: 20
+        Layout.preferredHeight: 20
+        fillMode: Image.PreserveAspectFit
+        smooth: true
     }
 
     Text {
